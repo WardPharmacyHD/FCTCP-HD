@@ -10,15 +10,49 @@
 #ocr-context-menu button:enabled:hover,#ocr-context-menu button:focus-visible{background:#21262d;outline:1px solid #58a6ff}#ocr-context-menu #ocr-context-remove{color:#ff7b72}
 @media(pointer:coarse){#ocr-context-menu button{min-height:42px} .ocr-slot .ocr-menu-trigger{min-height:28px;min-width:28px}}
 @media(max-width:700px){body{margin:10px auto;padding:0 10px}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}.fields input,.fields select,textarea{font-size:16px}.ocr-slot button,button{min-height:40px}.ocr-verify{min-width:0}.ocr-table input[type=text],.ocr-table select{font-size:16px}.ocr-slot-head{white-space:normal}.ocr-slot-actions{flex-wrap:wrap}.ocr-dialog-image img{min-width:0}.ocr-table-wrap{max-width:100%}section{min-width:0}}
-</style><header class="app-brand"><h1>E-Parameters-HD</h1><p>Lab Results Formatter · Khalil · v2.7.0</p></header><p>Paste EMR text or screenshots → verify → format → copy. All processing stays in this browser.</p><aside class="adult-notice"><strong>Clinical disclaimer</strong><br>Local reference profiles are provisional; verify age, sex, units and original report. Neonates (0–30 days) and unknown ages: formatting only. Adult renal equations only from 18 years, stable creatinine in µmol/L; not for AKI, pregnancy or dialysis. Renal flags below 60 are screening thresholds, not universal dosing cutoffs.</aside>
-<section id="demo"><div class="fields"><label>Age <input id="age" type="number" min="0" step="any"></label><label>Age unit <select id="unit"><option value="y">Years</option><option value="m">Months</option><option value="d">Days</option></select></label><label>Sex <select id="sex"><option value="">Select</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Weight (kg) <input id="weight" type="number" min="0" step="any"></label><label>Height / length (cm) <input id="height" type="number" min="0" step="any"></label><label>CRCL weight basis <select id="basis"><option value="actual">Actual</option><option value="ideal">IBW</option><option value="adjusted">AdjBW</option></select></label></div><strong id="category"></strong><p id="metrics" role="status" aria-live="polite">BMI — · Actual BW — / Ideal BW —</p><p>Optional fields; alternatively paste 44YO/M/70KG/165CM, 6MO/F/7KG or 0DO/M/3KG. Use exact days around the neonatal boundary. One month is treated as 30 days for classification.</p></section><section class="ocr-panel"><div class="ocr-title"><h2>Screenshot OCR</h2><span class="ocr-local">Local · offline</span><button id="ocr-add-slot" class="secondary" type="button">+ slot</button></div><p class="ocr-mini">Select a slot, then paste (Ctrl + V), drag/drop or choose an image. Right-click, long-touch or use ⋯ for copy, paste and remove. Include RESULT and UNIT headers for standard reports, or date headers / Test name and dated rows for historical tables. Use the same patient and specimen time. Images stay in this tab until removed or reloaded. Removing images keeps PRE. Clear all before switching patients. Device clipboard copies are outside this tab; clear them after use.</p><input type="file" id="ocr-files" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden aria-label="Upload lab screenshots"><div id="ocr-slots" class="ocr-slots"></div><div id="ocr-status" role="status" aria-live="polite"></div>
+/* Mobile camera capture and on-device crop. */
+.ocr-slot .ocr-source-actions{display:flex;gap:4px;flex-wrap:wrap}
+.ocr-slot .ocr-source-actions button{flex:1 1 64px;white-space:nowrap}
+.ocr-slot .ocr-camera-button{background:#1f6feb;color:#fff}
+#camera-dialog{background:#161b22;color:#e6edf3;border:1px solid #484f58;border-radius:12px;width:min(760px,95vw);max-width:95vw;max-height:94dvh;box-sizing:border-box;padding:12px;overflow:auto}
+#camera-dialog::backdrop{background:#000c}
+#camera-dialog h2{margin:0;font-size:16px}
+#camera-dialog .camera-head,#camera-dialog .camera-actions{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#camera-dialog button{margin:0;min-height:40px}
+#camera-preview-wrap{background:#0d1117;border:1px solid #30363d;border-radius:7px;display:flex;align-items:center;justify-content:center;padding:4px;overflow:hidden}
+#camera-preview{display:block;max-width:100%;height:auto;touch-action:none;user-select:none;cursor:crosshair}
+#camera-dialog .camera-actions{justify-content:flex-end;margin-top:8px}
+#camera-dialog .camera-actions button:last-child{background:#238636}
+#camera-dialog .camera-edges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px}
+#camera-dialog .camera-edges label{font-size:11px;margin:0}
+#camera-dialog input[type=range]{display:block;width:100%;margin:4px 0;accent-color:#58a6ff}
+#camera-note{min-height:1.3em;margin:5px 0;line-height:1.3;color:#8b949e;font-size:11px}
+#camera-note.camera-error{color:#ff7b72}
+#camera-dialog details{margin:6px 0}
+@media(max-width:400px){#camera-dialog{padding:8px}.ocr-slot .ocr-source-actions button{min-height:40px}#camera-dialog .camera-actions button{padding:7px 9px}}
+</style><header class="app-brand"><h1>E-Parameters-HD</h1><p>Lab Results Formatter · Khalil · v2.7.1</p></header><p>Paste EMR text or screenshots → verify → format → copy. All processing stays in this browser.</p><aside class="adult-notice"><strong>Clinical disclaimer</strong><br>Local reference profiles are provisional; verify age, sex, units and original report. Neonates (0–30 days) and unknown ages: formatting only. Adult renal equations only from 18 years, stable creatinine in µmol/L; not for AKI, pregnancy or dialysis. Renal flags below 60 are screening thresholds, not universal dosing cutoffs.</aside>
+<section id="demo"><div class="fields"><label>Age <input id="age" type="number" min="0" step="any"></label><label>Age unit <select id="unit"><option value="y">Years</option><option value="m">Months</option><option value="d">Days</option></select></label><label>Sex <select id="sex"><option value="">Select</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Weight (kg) <input id="weight" type="number" min="0" step="any"></label><label>Height / length (cm) <input id="height" type="number" min="0" step="any"></label><label>CRCL weight basis <select id="basis"><option value="actual">Actual</option><option value="ideal">IBW</option><option value="adjusted">AdjBW</option></select></label></div><strong id="category"></strong><p id="metrics" role="status" aria-live="polite">BMI — · Actual BW — / Ideal BW —</p><p>Optional fields; alternatively paste 44YO/M/70KG/165CM, 6MO/F/7KG or 0DO/M/3KG. Use exact days around the neonatal boundary. One month is treated as 30 days for classification.</p></section><section class="ocr-panel"><div class="ocr-title"><h2>Screenshot OCR</h2><span class="ocr-local">Local · offline</span><button id="ocr-add-slot" class="secondary" type="button">+ slot</button></div><p class="ocr-mini">Select a slot, then paste (Ctrl + V), drag/drop, choose an image or take a photo with Camera. Right-click, long-touch or use ⋯ for copy, paste and remove. Include RESULT and UNIT headers for standard reports, or date headers / Test name and dated rows for historical tables. Use the same patient and specimen time. Images stay in this tab until removed or reloaded. Removing images keeps PRE. Clear all before switching patients. Device clipboard copies are outside this tab; clear them after use.</p><input type="file" id="ocr-files" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden aria-label="Upload lab screenshots"><input type="file" id="ocr-camera-files" accept="image/*" capture="environment" hidden aria-label="Take lab photo with rear camera"><div id="ocr-slots" class="ocr-slots"></div><div id="ocr-status" role="status" aria-live="polite"></div>
 <div id="ocr-context-menu" role="menu" aria-label="Screenshot actions" hidden>
 <div id="ocr-context-title">Screenshot</div>
 <button type="button" role="menuitem" id="ocr-context-copy">Copy screenshot</button>
 <button type="button" role="menuitem" id="ocr-context-paste">Paste screenshot</button>
 <button type="button" role="menuitem" id="ocr-context-paste-local" hidden>Paste in-app copy</button>
 <button type="button" role="menuitem" id="ocr-context-remove">Remove screenshot</button>
-</div><div id="ocr-review" hidden><div id="ocr-items"></div><p id="ocr-selection" class="ocr-mini"></p><div class="ocr-confirm-row"><label class="ocr-verify" id="verify-label"><input id="ocr-confirm" type="checkbox"> Verified all selected tests, signs, values, decimal points and source units against the original screenshots; same patient and specimen time.</label><div class="ocr-actions"><button id="ocr-import" disabled>Accept &amp; import</button><button class="secondary" id="ocr-rerun">Retry active</button><button class="secondary" id="ocr-discard">Remove all images</button></div></div></div></section><dialog id="ocr-dialog" aria-labelledby="ocr-image-title"><div class="ocr-dialog-head"><strong id="ocr-image-title">Original screenshot</strong><button class="secondary" id="ocr-view-close" type="button">Close</button></div><div class="ocr-dialog-image"><img id="ocr-large-image" alt="Original screenshot for verification"></div></dialog><main><section><h2>PRE · EMR input</h2><textarea id="src" placeholder="70yo/M/70kg&#10;CREAT 97&#10;Paste other laboratory results here"></textarea><button id="convert">Format results</button><button class="secondary" id="sample">Load example</button><button class="secondary" id="clear">Clear all / New patient</button><label><input type="checkbox" id="missing" checked> Show missing parameters as blank labels</label></section><section><h2>POST · Formatted results</h2><textarea id="out" readonly spellcheck="false" placeholder="Formatted results appear here"></textarea><button id="copy">Copy results</button><span id="status" role="status"></span><div id="warning" role="status"></div></section></main><p>Review output against the original EMR before documenting. Duplicate or unrecognised entries are flagged; Asterisks indicate reference interval deviations or renal estimates below the stated screening thresholds. A single low EGFR does not establish CKD. Reference profiles transcribed from supplied Hospital Dungun reports; confirm applicability to the individual patient (including age and sex). Not a critical-value alert system. VBG/ABG and tests without verified ranges are not automatically flagged.</p><details><summary>Reference intervals and units (selected profile)</summary><p>Source: Hospital Dungun Pathology Unit reports supplied by user. Blank ranges are not supplied; no external ranges are substituted. Confirm units and patient-specific applicability before using flags.</p><div id="tbil-config"><div><strong>Adult T.BIL range (µmol/L)</strong><p>Hospital Dungun adult limits: 5–21 µmol/L. Editable for this session. Blank = not assessed.</p></div><label>Lower<input id="tbil-low" type="number" min="0" step="any" value="5" placeholder="Optional"></label><label>Upper<input id="tbil-high" type="number" min="0" step="any" value="21" placeholder="Confirm"></label><label><input id="tbil-exclusive" type="checkbox"> Upper exclusive (&lt;)</label><p id="tbil-range-status" role="status"></p></div><table id="ranges"></table></details><details><summary>Offline OCR software licenses</summary><pre style="white-space:pre-wrap">Tesseract.js 7.0.0
+</div><div id="ocr-review" hidden><div id="ocr-items"></div><p id="ocr-selection" class="ocr-mini"></p><div class="ocr-confirm-row"><label class="ocr-verify" id="verify-label"><input id="ocr-confirm" type="checkbox"> Verified all selected tests, signs, values, decimal points and source units against the original screenshots; same patient and specimen time.</label><div class="ocr-actions"><button id="ocr-import" disabled>Accept &amp; import</button><button class="secondary" id="ocr-rerun">Retry active</button><button class="secondary" id="ocr-discard">Remove all images</button></div></div></div></section><dialog id="ocr-dialog" aria-labelledby="ocr-image-title"><div class="ocr-dialog-head"><strong id="ocr-image-title">Original screenshot</strong><button class="secondary" id="ocr-view-close" type="button">Close</button></div><div class="ocr-dialog-image"><img id="ocr-large-image" alt="Original screenshot for verification"></div></dialog><dialog id="camera-dialog" aria-labelledby="camera-heading">
+  <div class="camera-head"><h2 id="camera-heading">Crop camera photo</h2><button type="button" id="camera-cancel" class="secondary">Cancel</button></div>
+  <p class="ocr-mini">Drag the blue edges or corners to keep the lab table, including test names, dates, results and units. Exclude patient identifiers where possible.</p>
+  <div id="camera-preview-wrap"><canvas id="camera-preview" aria-label="Camera photo with adjustable crop. Fine-tune using the crop edge controls below."></canvas></div>
+  <p id="camera-note" role="status" aria-live="polite"></p>
+  <details><summary>Fine-tune crop edges</summary><div class="camera-edges">
+    <label>Left edge<input type="range" id="camera-left" min="0" max="100" step="0.1" value="0"></label>
+    <label>Right edge<input type="range" id="camera-right" min="0" max="100" step="0.1" value="100"></label>
+    <label>Top edge<input type="range" id="camera-top" min="0" max="100" step="0.1" value="0"></label>
+    <label>Bottom edge<input type="range" id="camera-bottom" min="0" max="100" step="0.1" value="100"></label>
+  </div></details>
+  <div class="camera-actions"><button type="button" id="camera-rotate" class="secondary">↻ Rotate</button><button type="button" id="camera-reset" class="secondary">Reset crop</button><button type="button" id="camera-use">Use photo &amp; OCR</button></div>
+  <p class="ocr-mini">Photo processing stays in this browser. Your device’s camera app may save a copy separately.</p>
+</dialog>
+<main><section><h2>PRE · EMR input</h2><textarea id="src" placeholder="70yo/M/70kg&#10;CREAT 97&#10;Paste other laboratory results here"></textarea><button id="convert">Format results</button><button class="secondary" id="sample">Load example</button><button class="secondary" id="clear">Clear all / New patient</button><label><input type="checkbox" id="missing" checked> Show missing parameters as blank labels</label></section><section><h2>POST · Formatted results</h2><textarea id="out" readonly spellcheck="false" placeholder="Formatted results appear here"></textarea><button id="copy">Copy results</button><span id="status" role="status"></span><div id="warning" role="status"></div></section></main><p>Review output against the original EMR before documenting. Duplicate or unrecognised entries are flagged; Asterisks indicate reference interval deviations or renal estimates below the stated screening thresholds. A single low EGFR does not establish CKD. Reference profiles transcribed from supplied Hospital Dungun reports; confirm applicability to the individual patient (including age and sex). Not a critical-value alert system. VBG/ABG and tests without verified ranges are not automatically flagged.</p><details><summary>Reference intervals and units (selected profile)</summary><p>Source: Hospital Dungun Pathology Unit reports supplied by user. Blank ranges are not supplied; no external ranges are substituted. Confirm units and patient-specific applicability before using flags.</p><div id="tbil-config"><div><strong>Adult T.BIL range (µmol/L)</strong><p>Hospital Dungun adult limits: 5–21 µmol/L. Editable for this session. Blank = not assessed.</p></div><label>Lower<input id="tbil-low" type="number" min="0" step="any" value="5" placeholder="Optional"></label><label>Upper<input id="tbil-high" type="number" min="0" step="any" value="21" placeholder="Confirm"></label><label><input id="tbil-exclusive" type="checkbox"> Upper exclusive (&lt;)</label><p id="tbil-range-status" role="status"></p></div><table id="ranges"></table></details><details><summary>Offline OCR software licenses</summary><pre style="white-space:pre-wrap">Tesseract.js 7.0.0
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
@@ -939,7 +973,7 @@ function stopEngine(){
   if(ocrState.reject){const reject=ocrState.reject;ocrState.reject=null;reject(new Error('OCR cancelled'));}
 }
 function discardOCR(){
-  closeScreenshotMenu();screenshotMenu.copy=null;screenshotMenu.suppressUntil=0;
+  endCamera();closeScreenshotMenu();screenshotMenu.copy=null;screenshotMenu.suppressUntil=0;
   ocrState.generation++;stopEngine();ocrState.running=false;
   for(const item of ocrState.items)URL.revokeObjectURL(item.url);
   ocrState.items=[];ocrState.slotCount=4;ocrState.activeSlot=1;closeImage();$('ocr-confirm').checked=false;$('ocr-files').value='';reportOCR('');renderOCR();
@@ -1345,7 +1379,8 @@ function renderOCR(){
     }else{
       const cue=make('div','ocr-slot-empty','Ctrl + V or drop');
       const browse=make('button','secondary','Choose image');browse.onclick=e=>{e.stopPropagation();ocrState.activeSlot=slot;$('ocr-files').click();};
-      box.append(cue,browse);
+      const camera=make('button','ocr-camera-button','Camera');camera.type='button';camera.setAttribute('aria-label','Take photo for screenshot '+slot);camera.onclick=e=>{e.stopPropagation();beginCamera(slot);};
+      const sources=make('div','ocr-source-actions');sources.append(browse,camera);box.append(cue,sources);
     }
     container.append(box);
   }
@@ -1467,11 +1502,176 @@ $('ocr-files').onchange=e=>{addImages(e.target.files,ocrState.activeSlot);e.targ
 $('ocr-add-slot').onclick=()=>{if(ocrState.slotCount<12)chooseSlot(++ocrState.slotCount);};
 $('ocr-view-close').onclick=closeImage;
 $('ocr-dialog').addEventListener('close',()=>$('ocr-large-image').removeAttribute('src'));
-document.addEventListener('paste',e=>{const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();const slot=screenshotMenu.slot??ocrState.activeSlot;closeScreenshotMenu();addImages(files,slot);}});
+document.addEventListener('paste',e=>{if($('camera-dialog').open)return;const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();const slot=screenshotMenu.slot??ocrState.activeSlot;closeScreenshotMenu();addImages(files,slot);}});
 $('ocr-confirm').onchange=syncOCR;$('ocr-import').onclick=importOCR;$('ocr-discard').onclick=discardOCR;
 $('ocr-rerun').onclick=()=>{const i=getSlot(ocrState.activeSlot);if(!i||i.saved||ocrState.running)return;{delete i.history;i.state='queued';i.rows=[];i.error='';}invalidateReview();runOCR();};
 const oldClear=$('clear').onclick;$('clear').onclick=()=>{discardOCR();oldClear();$('out').value='';$('status').textContent='';};
 const oldSample=$('sample').onclick;$('sample').onclick=()=>{if(ocrState.items.length){reportOCR('Remove all screenshots before loading an example.');return;}oldSample();};
+/* Native camera file capture. Originals and previews exist only in this tab. */
+const cameraState={pending:null,session:null,serial:0};
+const cameraEdges=['left','right','top','bottom'];
+const fullCrop=()=>({left:0,top:0,right:1,bottom:1});
+const limit=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const cameraCanvas=$('camera-preview');
+function cameraNote(message,error=false){
+  $('camera-note').textContent=message;
+  $('camera-note').classList.toggle('camera-error',error);
+}
+function beginCamera(slot){
+  closeScreenshotMenu();
+  if(!freeSlot(slot)){reportOCR('Up to 12 screenshots per batch; remove an image to free a slot.');return;}
+  cameraState.pending={slot,epoch:ocrState.generation,serial:++cameraState.serial};
+  const field=$('ocr-camera-files');field.value='';field.click();
+}
+function endCamera(){
+  cameraState.serial++;cameraState.pending=null;
+  const session=cameraState.session;cameraState.session=null;
+  if(session){URL.revokeObjectURL(session.url);session.image.removeAttribute('src');}
+  $('ocr-camera-files').value='';
+  if($('camera-dialog').open)$('camera-dialog').close();
+  cameraCanvas.width=1;cameraCanvas.height=1;
+  $('camera-use').disabled=false;
+  $('camera-rotate').disabled=false;$('camera-reset').disabled=false;
+  for(const edge of cameraEdges)$('camera-'+edge).disabled=false;
+}
+function rotatedSize(s){
+  const w=s.image.naturalWidth,h=s.image.naturalHeight;
+  return s.turn%2?{w:h,h:w}:{w,h};
+}
+function drawRotated(ctx,s){
+  const w=s.image.naturalWidth,h=s.image.naturalHeight;
+  if(s.turn===1){ctx.translate(h,0);ctx.rotate(Math.PI/2);}
+  else if(s.turn===2){ctx.translate(w,h);ctx.rotate(Math.PI);}
+  else if(s.turn===3){ctx.translate(0,w);ctx.rotate(-Math.PI/2);}
+  ctx.drawImage(s.image,0,0);
+}
+function drawCameraPreview(){
+  const s=cameraState.session;if(!s)return;
+  const {w,h}=rotatedSize(s);
+  const availableW=Math.max(1,Math.min(710,window.innerWidth-54));
+  const availableH=Math.max(110,Math.min(550,window.innerHeight*.48));
+  const fit=Math.min(availableW/w,availableH/h,1);
+  const cw=Math.max(1,Math.round(w*fit)),ch=Math.max(1,Math.round(h*fit));
+  if(cameraCanvas.width!==cw)cameraCanvas.width=cw;
+  if(cameraCanvas.height!==ch)cameraCanvas.height=ch;
+  const ctx=cameraCanvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);ctx.save();ctx.scale(cw/w,ch/h);drawRotated(ctx,s);ctx.restore();
+  const {left,right,top,bottom}=s.crop,x=left*cw,y=top*ch,r=right*cw,b=bottom*ch;
+  ctx.fillStyle='rgba(0,0,0,.62)';
+  ctx.fillRect(0,0,cw,y);ctx.fillRect(0,b,cw,ch-b);ctx.fillRect(0,y,x,b-y);ctx.fillRect(r,y,cw-r,b-y);
+  ctx.strokeStyle='#58a6ff';ctx.lineWidth=2;
+  ctx.strokeRect(x+1,y+1,Math.max(0,r-x-2),Math.max(0,b-y-2));
+  ctx.fillStyle='#58a6ff';
+  for(const [hx,hy] of [[x,y],[r,y],[x,b],[r,b]]){
+    const px=limit(hx-5,0,Math.max(0,cw-10)),py=limit(hy-5,0,Math.max(0,ch-10));
+    ctx.fillRect(px,py,Math.min(10,cw),Math.min(10,ch));
+  }
+  for(const edge of cameraEdges)$('camera-'+edge).value=String(s.crop[edge]*100);
+  cameraNote(Math.round((right-left)*w)+' × '+Math.round((bottom-top)*h)+' px selected');
+}
+function cameraPoint(e){
+  const rect=cameraCanvas.getBoundingClientRect();
+  return {x:limit((e.clientX-rect.left)/rect.width,0,1),y:limit((e.clientY-rect.top)/rect.height,0,1),rect};
+}
+function cameraMin(s){const {w,h}=rotatedSize(s);return {x:Math.min(.2,Math.max(.025,40/w)),y:Math.min(.2,Math.max(.025,40/h))};}
+cameraCanvas.addEventListener('pointerdown',e=>{
+  const s=cameraState.session;if(!s||s.busy||s.drag||e.button!==0)return;
+  e.preventDefault();
+  const {x,y,rect}=cameraPoint(e),c={...s.crop},edge=24;
+  const inside=x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom;
+  let horizontal='',vertical='';
+  const lx=Math.abs(x-c.left)*rect.width,rx=Math.abs(x-c.right)*rect.width;
+  const ty=Math.abs(y-c.top)*rect.height,by=Math.abs(y-c.bottom)*rect.height;
+  if(y>=c.top-edge/rect.height&&y<=c.bottom+edge/rect.height&&Math.min(lx,rx)<=edge)horizontal=lx<=rx?'left':'right';
+  if(x>=c.left-edge/rect.width&&x<=c.right+edge/rect.width&&Math.min(ty,by)<=edge)vertical=ty<=by?'top':'bottom';
+  s.drag={id:e.pointerId,x,y,c,horizontal,vertical,mode:horizontal||vertical?'edge':inside?'move':'new'};
+  cameraCanvas.setPointerCapture(e.pointerId);
+});
+cameraCanvas.addEventListener('pointermove',e=>{
+  const s=cameraState.session,d=s?.drag;if(!d||d.id!==e.pointerId)return;
+  e.preventDefault();const {x,y}=cameraPoint(e),dx=x-d.x,dy=y-d.y,c={...d.c},m=cameraMin(s);
+  if(d.mode==='edge'){
+    if(d.horizontal==='left')c.left=limit(d.c.left+dx,0,c.right-m.x);
+    if(d.horizontal==='right')c.right=limit(d.c.right+dx,c.left+m.x,1);
+    if(d.vertical==='top')c.top=limit(d.c.top+dy,0,c.bottom-m.y);
+    if(d.vertical==='bottom')c.bottom=limit(d.c.bottom+dy,c.top+m.y,1);
+  }else if(d.mode==='move'){
+    const mx=limit(dx,-c.left,1-c.right),my=limit(dy,-c.top,1-c.bottom);
+    c.left+=mx;c.right+=mx;c.top+=my;c.bottom+=my;
+  }else{
+    if(Math.abs(dx)<m.x||Math.abs(dy)<m.y)return;
+    c.left=Math.min(x,d.x);c.right=Math.max(x,d.x);c.top=Math.min(y,d.y);c.bottom=Math.max(y,d.y);
+  }
+  s.crop=c;drawCameraPreview();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])cameraCanvas.addEventListener(type,e=>{
+  const s=cameraState.session;if(s?.drag?.id===e.pointerId)s.drag=null;
+});
+for(const edge of cameraEdges)$('camera-'+edge).addEventListener('input',e=>{
+  const s=cameraState.session;if(!s||s.busy)return;const c=s.crop,m=cameraMin(s),v=Number(e.target.value)/100;
+  if(edge==='left')c.left=limit(v,0,c.right-m.x);
+  if(edge==='right')c.right=limit(v,c.left+m.x,1);
+  if(edge==='top')c.top=limit(v,0,c.bottom-m.y);
+  if(edge==='bottom')c.bottom=limit(v,c.top+m.y,1);
+  drawCameraPreview();
+});
+$('camera-reset').onclick=()=>{const s=cameraState.session;if(s&&!s.busy){s.crop=fullCrop();drawCameraPreview();}};
+$('camera-rotate').onclick=()=>{const s=cameraState.session;if(s&&!s.busy){
+  const {left,right,top,bottom}=s.crop;
+  s.crop={left:1-bottom,right:1-top,top:left,bottom:right};s.turn=(s.turn+1)%4;drawCameraPreview();
+}};
+$('camera-cancel').onclick=endCamera;
+$('camera-dialog').addEventListener('cancel',e=>{e.preventDefault();endCamera();});
+window.addEventListener('resize',()=>{if(cameraState.session&&!cameraState.session.busy)drawCameraPreview();});
+$('ocr-camera-files').addEventListener('cancel',()=>{cameraState.pending=null;});
+$('ocr-camera-files').addEventListener('change',async e=>{
+  const file=e.target.files?.[0],p=cameraState.pending;e.target.value='';cameraState.pending=null;
+  if(!file||!p||p.epoch!==ocrState.generation||p.serial!==cameraState.serial)return;
+  const url=URL.createObjectURL(file),image=new Image();
+  try{
+    image.src=url;await image.decode();
+    if(p.epoch!==ocrState.generation||p.serial!==cameraState.serial){URL.revokeObjectURL(url);return;}
+    if(!image.naturalWidth||!image.naturalHeight)throw new Error('No readable image');
+    cameraState.session={...p,image,url,turn:0,crop:fullCrop(),busy:false,drag:null};
+    $('camera-use').disabled=false;
+    $('camera-dialog').showModal();drawCameraPreview();
+  }catch{
+    URL.revokeObjectURL(url);
+    if(p.serial===cameraState.serial){
+      endCamera();reportOCR('Could not open the camera photo. Try JPEG or PNG using Choose image.');
+    }
+  }
+});
+$('camera-use').onclick=async()=>{
+  const s=cameraState.session;if(!s||s.busy)return;
+  if(!freeSlot(s.slot)){endCamera();reportOCR('No empty screenshot slot. Remove an image and take the photo again.');return;}
+  s.busy=true;$('camera-use').disabled=true;$('camera-rotate').disabled=true;$('camera-reset').disabled=true;
+  for(const edge of cameraEdges)$('camera-'+edge).disabled=true;
+  cameraNote('Preparing cropped photo…');
+  try{
+    const {w,h}=rotatedSize(s),c=s.crop;
+    const x=Math.floor(c.left*w),y=Math.floor(c.top*h),cw=Math.max(1,Math.ceil(c.right*w)-x),ch=Math.max(1,Math.ceil(c.bottom*h)-y);
+    if(cw<40||ch<40)throw new Error('Select a larger area of the photo.');
+    // Crop at original resolution, then limit large photos to the existing OCR engine's memory budget.
+    const scale=Math.min(1,4800/Math.max(cw,ch),Math.sqrt(12000000/(cw*ch)));
+    const output=document.createElement('canvas');output.width=Math.max(1,Math.floor(cw*scale));output.height=Math.max(1,Math.floor(ch*scale));
+    const ctx=output.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,output.width,output.height);
+    ctx.scale(output.width/cw,output.height/ch);ctx.translate(-x,-y);drawRotated(ctx,s);
+    // Re-encoding also avoids retaining original camera metadata in the OCR input.
+    const blob=await new Promise(resolve=>output.toBlob(resolve,'image/jpeg',.95));
+    output.width=1;output.height=1;
+    if(cameraState.session!==s||s.epoch!==ocrState.generation)return;
+    if(!blob||blob.size>20*1024*1024)throw new Error('Crop could not be saved. Select a smaller area.');
+    if(!freeSlot(s.slot)){endCamera();reportOCR('No empty screenshot slot. Remove an image and take the photo again.');return;}
+    const slot=s.slot;endCamera();addImages([blob],slot);
+  }catch(err){
+    if(cameraState.session!==s)return;
+    s.busy=false;$('camera-use').disabled=false;$('camera-rotate').disabled=false;$('camera-reset').disabled=false;
+    for(const edge of cameraEdges)$('camera-'+edge).disabled=false;
+    cameraNote(err.message||'Could not prepare photo.',true);
+  }
+};
+
 renderOCR();
 </script></html>
 
