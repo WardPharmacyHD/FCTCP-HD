@@ -1,4 +1,4 @@
-const CACHE='e-parameters-hd-v2.7.1';
+const CACHE='e-parameters-hd-v2.7.3';
 const assets=['./index.html','./manifest.json','../icon-192.png','../icon-512.png'].map(p=>new URL(p,self.location.href).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets.map(url=>new Request(url,{cache:"reload"}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('e-parameters-hd-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
