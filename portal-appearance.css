@@ -1,0 +1,30 @@
+/* CP Portal adapter. Only screen colours; CP3/PF63B print rules stay untouched. */
+@media screen {
+  #portal-theme-settings { display:inline-flex; align-items:center; justify-content:center; gap:.35rem; min-width:36px; min-height:36px; padding:0 .48rem; }
+  #portal-theme-settings:focus-visible,.hd-theme-panel button:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
+  .hd-theme-panel { top:3.65rem; }
+  .hd-theme-panel .hd-theme-reset { border:1px solid var(--hd-border,#cbd5db); border-radius:4px; padding:.4rem .6rem; }
+  @media(max-width:640px) {
+    #portal-theme-settings .portal-theme-label { display:none; }
+    .hd-theme-panel { top:3.25rem; }
+  }
+  html[data-hd-theme] body { background:var(--hd-bg) !important; color:var(--hd-text); }
+  html[data-hd-theme] #app-header,
+  html[data-hd-theme] #app-header .app-header-inner { background:var(--hd-header) !important; color:var(--hd-on-header) !important; }
+  html[data-hd-theme] #app-header :is(.app-brand-title h1,.app-brand-title p,.portal-version,.app-user-name,.app-user-ward,.app-api-status,.app-tool-button) { color:var(--hd-on-header) !important; }
+  html[data-hd-theme] #app-header .app-tool-button { background:transparent !important; border:1px solid currentColor; }
+  html[data-hd-theme] #app-header .app-tool-button:hover { background:color-mix(in srgb,var(--hd-on-header) 14%,transparent) !important; }
+  html[data-hd-theme] #app-header :is(.app-module-band,.app-context-bar) { background:var(--hd-nav) !important; color:var(--hd-on-nav) !important; }
+  html[data-hd-theme] #app-header :is(.app-nav-button,#workspace-title,#workspace-subtitle) { color:var(--hd-on-nav) !important; }
+  html[data-hd-theme] #app-header .app-nav-button { background:color-mix(in srgb,var(--hd-on-nav) 10%,transparent) !important; border-color:currentColor !important; }
+  html[data-hd-theme] #app-header .app-nav-button:hover { background:color-mix(in srgb,var(--hd-on-nav) 20%,transparent) !important; }
+  html[data-hd-theme] #app-header :is(.app-context-icon,#workspace-badge,#portal-theme-settings[aria-expanded=true]) { background:var(--hd-accent) !important; color:var(--hd-on-accent) !important; }
+  html[data-hd-theme] #app-header .app-nav-dropdown { background:var(--hd-surface) !important; border-color:var(--hd-border) !important; }
+  html[data-hd-theme] #app-header .app-nav-dropdown .app-nav-item { color:var(--hd-text) !important; }
+  html[data-hd-theme] #app-header .app-nav-dropdown .app-nav-item:hover { background:var(--hd-accent) !important; color:var(--hd-on-accent) !important; }
+  html[data-hd-theme] #app-main .view-panel > .bg-slate-800:not([id^="printable-"]):not(#batch-print-container),
+  html[data-hd-theme] #app-main .view-panel > div:not([id^="printable-"]):not(#batch-print-container) > .bg-slate-800:not([id^="printable-"]) { background:var(--hd-surface) !important; border-color:var(--hd-border) !important; color:var(--hd-text) !important; }
+  html[data-hd-theme] #app-main .view-panel > .bg-slate-800:not([id^="printable-"]) :where(.text-slate-100,.text-slate-200,.text-slate-300):not(button):not(input):not(select):not(textarea) { color:var(--hd-text) !important; }
+  html[data-hd-theme] #app-main .view-panel > .bg-slate-800:not([id^="printable-"]) :where(.text-slate-400,.text-slate-500):not(button) { color:var(--hd-muted) !important; }
+}
+@media print { #hd-appearance-panel,#portal-theme-settings { display:none !important; } }
