@@ -1,5 +1,5 @@
-const CACHE='e-parameters-hd-v2.7.3';
-const assets=['./index.html','./manifest.json','../icon-192.png','../icon-512.png'].map(p=>new URL(p,self.location.href).href);
+const CACHE='e-parameters-hd-v2.8.0';
+const assets=['./index.html','./manifest.json','../icon-192.png','../icon-512.png','../shared/themes.css','../shared/theme-manager.js','./appearance.css',"./ocr/worker-00.js","./ocr/worker-01.js","./ocr/worker-02.js","./ocr/worker-03.js","./ocr/worker-04.js","./ocr/worker-05.js","./ocr/worker-06.js","./ocr/worker-07.js","./ocr/worker-08.js","./ocr/worker-09.js","./ocr/worker-10.js","./ocr/worker-11.js","./ocr/worker-12.js","./ocr/worker-13.js","./ocr/worker-14.js"].map(p=>new URL(p,self.location.href).href);
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(assets.map(url=>new Request(url,{cache:"reload"}))))));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('e-parameters-hd-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return; const u=new URL(e.request.url);if(u.origin!==self.location.origin)return; if(e.request.mode==='navigate'&&u.pathname.startsWith(new URL('./',self.location.href).pathname)){e.respondWith(fetch(e.request).catch(()=>caches.open(CACHE).then(c=>c.match(assets[0]))));return;}if(assets.includes(u.href))e.respondWith(caches.open(CACHE).then(c=>c.match(e.request)).then(r=>r||fetch(e.request)));});
