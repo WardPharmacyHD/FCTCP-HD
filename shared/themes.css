@@ -1,0 +1,12 @@
+/* Opt-in tokens; original application remains untouched when reset. */
+:root[data-hd-theme]{--hd-bg:#edf1f2;--hd-surface:#fff;--hd-text:#24313b;--hd-muted:#52616b;--hd-border:#cbd5db;--hd-danger:#b42318;--hd-success:#166534;--hd-warning:#92400e;--hd-info:#1d4ed8;color-scheme:light}
+:root[data-hd-theme][data-hd-dark=true]{--hd-bg:#10151c;--hd-surface:#202833;--hd-text:#e4e9ef;--hd-muted:#b4c0cc;--hd-border:#495666;--hd-danger:#ff9292;--hd-success:#86efac;--hd-warning:#fcd34d;--hd-info:#93c5fd;color-scheme:dark}
+/* Adapter hooks: assign these only after auditing each application's markup. */
+[data-hd-theme] .hd-workspace{background:var(--hd-bg);color:var(--hd-text)}
+[data-hd-theme] .hd-surface{background:var(--hd-surface);color:var(--hd-text);border-color:var(--hd-border)}
+[data-hd-theme] .hd-header{background:var(--hd-header);color:var(--hd-on-header)}
+[data-hd-theme] .hd-nav{background:var(--hd-nav);color:var(--hd-on-nav)}
+[data-hd-theme] .hd-accent{background:var(--hd-accent);color:var(--hd-on-accent)}
+[data-hd-theme] .hd-abnormal{color:var(--hd-danger)}
+.hd-theme-panel{position:fixed;z-index:10000;top:3.5rem;right:.75rem;width:min(340px,calc(100vw - 1.5rem));max-height:calc(100dvh - 5rem);overflow:auto;box-sizing:border-box;background:var(--hd-surface,#fff);color:var(--hd-text,#24313b);border:1px solid var(--hd-border,#cbd5db);border-radius:8px;padding:12px;box-shadow:0 8px 24px #0003;font:14px system-ui;}
+.hd-theme-panel[hidden]{display:none!important}.hd-theme-panel h2{font-size:16px;margin:0 0 12px}.hd-theme-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.hd-theme-choice{display:grid;gap:4px;text-align:left;background:transparent;color:inherit;border:1px solid var(--hd-border,#cbd5db);border-radius:4px;padding:5px;cursor:pointer;font:inherit}.hd-theme-choice[aria-pressed=true]{outline:2px solid currentColor;outline-offset:1px}.hd-theme-preview{display:block;height:34px;background:linear-gradient(var(--preview-header),var(--preview-header)) top/100% 30% no-repeat,linear-gradient(var(--preview-nav),var(--preview-nav)) left bottom/50% 70% no-repeat,linear-gradient(var(--preview-accent),var(--preview-accent)) right 50%/45% 14% no-repeat,#edf1f2}.hd-theme-panel label{display:flex;gap:8px;align-items:center;margin:10px 0}.hd-theme-panel button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
