@@ -1261,6 +1261,10 @@
 .sync-conflict-row button { margin-right: .5rem; }
 @media(max-width:640px){.sync-health-heading { align-items: flex-start; flex-direction: column; gap: .5rem; }}
 }</style>
+  <link rel="stylesheet" href="./shared/themes.css">
+  <link rel="stylesheet" href="./portal-appearance.css">
+  <script src="./shared/theme-manager.js"></script>
+  <script src="./portal-appearance.js"></script>
 </head>
 <body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col relative pb-8">
 
@@ -1538,6 +1542,9 @@
         </div>
       </div>
 
+      <button type="button" id="portal-theme-settings" class="app-tool-button" title="Appearance settings" aria-label="Appearance settings">
+        <span aria-hidden="true">⚙</span><span class="portal-theme-label">Theme</span>
+      </button>
       <button onclick="logoutUser()" title="Lock Shift / Logout" class="app-tool-button">
         <i class="fa-solid fa-lock text-[11px]"></i>
       </button>
