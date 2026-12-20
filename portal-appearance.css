@@ -26,5 +26,28 @@
   html[data-hd-theme] #app-main .view-panel > div:not([id^="printable-"]):not(#batch-print-container) > .bg-slate-800:not([id^="printable-"]) { background:var(--hd-surface) !important; border-color:var(--hd-border) !important; color:var(--hd-text) !important; }
   html[data-hd-theme] #app-main .view-panel > .bg-slate-800:not([id^="printable-"]) :where(.text-slate-100,.text-slate-200,.text-slate-300):not(button):not(input):not(select):not(textarea) { color:var(--hd-text) !important; }
   html[data-hd-theme] #app-main .view-panel > .bg-slate-800:not([id^="printable-"]) :where(.text-slate-400,.text-slate-500):not(button) { color:var(--hd-muted) !important; }
+  /* The four quick actions are nested buttons, not top-level workspace cards. */
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group {
+    background:color-mix(in srgb,var(--hd-accent) 19%,var(--hd-surface)) !important;
+    border-color:color-mix(in srgb,var(--hd-accent) 58%,var(--hd-border)) !important;
+    color:var(--hd-text) !important;
+  }
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group:not(:disabled):is(:hover,:focus-visible) {
+    background:color-mix(in srgb,var(--hd-accent) 27%,var(--hd-surface)) !important;
+    outline:2px solid var(--hd-text);
+    outline-offset:2px;
+  }
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group > p:first-of-type {
+    color:var(--hd-text) !important;
+  }
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group > p:nth-of-type(2),
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group > div:first-child > i {
+    color:color-mix(in srgb,var(--hd-muted) 55%,var(--hd-text)) !important;
+  }
+  html[data-hd-theme] #view-checkin > section.bg-slate-800 > .grid > button.group > div:first-child > span {
+    background:var(--hd-accent) !important;
+    color:var(--hd-on-accent) !important;
+    border-color:var(--hd-on-accent) !important;
+  }
 }
 @media print { #hd-appearance-panel,#portal-theme-settings { display:none !important; } }
