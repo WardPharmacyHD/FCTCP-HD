@@ -1,9 +1,13 @@
-// Bumped version to v5 to force mobile devices to purge stale cached JS/HTML
-const CACHE_NAME = 'cp3-portal-v5';
+// Bump the CP Portal cache when portal assets change.
+const CACHE_NAME = 'cp3-portal-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
+  './shared/themes.css',
+  './shared/theme-manager.js',
+  './portal-appearance.css',
+  './portal-appearance.js',
   'https://cdn.tailwindcss.com',
   'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css',
   'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'
@@ -21,7 +25,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys.map((key) => {
-          if (key !== CACHE_NAME) return caches.delete(key);
+          if (key.startsWith('cp3-portal-') && key !== CACHE_NAME) return caches.delete(key);
         })
       )
     )
