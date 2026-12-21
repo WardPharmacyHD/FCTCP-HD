@@ -39,7 +39,7 @@
 #camera-resolution.low{color:#e3b341}
 .ocr-photo-note{font-size:10px;color:#8b949e;overflow-wrap:anywhere;margin:0}
 @media(max-width:700px){#ocr-photo-crop{font-size:11px;padding:5px 7px}}
-</style><link rel="stylesheet" href="../shared/themes.css"><link rel="stylesheet" href="./appearance.css"><script src="../shared/theme-manager.js"></script><script>window.HDTheme?.apply();</script><header class="app-brand"><h1>E-Parameters-HD</h1><p>Lab Results Formatter · Khalil · v2.8.2</p><button type="button" class="secondary" id="themeSettings" title="Appearance settings" aria-label="Appearance settings">⚙</button></header><p>Paste EMR text or screenshots → verify → format → copy. All processing stays in this browser.</p><aside class="adult-notice"><strong>Clinical disclaimer</strong><br>Local reference profiles are provisional; verify age, sex, units and original report. Neonates (0–30 days) and unknown ages: formatting only. Adult renal equations only from 18 years, stable creatinine in µmol/L; not for AKI, pregnancy or dialysis. Renal flags below 60 are screening thresholds, not universal dosing cutoffs.</aside>
+</style><link rel="stylesheet" href="../shared/themes.css"><link rel="stylesheet" href="./appearance.css"><script src="../shared/theme-manager.js"></script><script>window.HDTheme?.apply();</script><header class="app-brand"><h1>E-Parameters-HD</h1><p>Lab Results Formatter · Khalil · v2.8.3</p><button type="button" class="secondary" id="themeSettings" title="Appearance settings" aria-label="Appearance settings">⚙</button></header><p>Paste EMR text or screenshots → verify → format → copy. All processing stays in this browser.</p><aside class="adult-notice"><strong>Clinical disclaimer</strong><br>Local reference profiles are provisional; verify age, sex, units and original report. Neonates (0–30 days) and unknown ages: formatting only. Adult renal equations only from 18 years, stable creatinine in µmol/L; not for AKI, pregnancy or dialysis. Renal flags below 60 are screening thresholds, not universal dosing cutoffs.</aside>
 <section id="demo"><div class="fields"><label>Age <input id="age" type="number" min="0" step="any"></label><label>Age unit <select id="unit"><option value="y">Years</option><option value="m">Months</option><option value="d">Days</option></select></label><label>Sex <select id="sex"><option value="">Select</option><option value="m">Male</option><option value="f">Female</option></select></label><label>Weight (kg) <input id="weight" type="number" min="0" step="any"></label><label>Height / length (cm) <input id="height" type="number" min="0" step="any"></label><label>CRCL weight basis <select id="basis"><option value="actual">Actual</option><option value="ideal">IBW</option><option value="adjusted">AdjBW</option></select></label></div><strong id="category"></strong><p id="metrics" role="status" aria-live="polite">BMI — · Actual BW — / Ideal BW —</p><p>Optional fields; alternatively paste 44YO/M/70KG/165CM, 6MO/F/7KG or 0DO/M/3KG. Use exact days around the neonatal boundary. One month is treated as 30 days for classification.</p></section><section class="ocr-panel"><div class="ocr-title"><h2>Screenshot OCR</h2><span class="ocr-local">Local · offline</span><button id="ocr-photo-crop" class="secondary" type="button" title="Crop a full-resolution photo from your device">Photo / crop</button><button id="ocr-add-slot" class="secondary" type="button">+ slot</button></div><p class="ocr-mini">Select a slot, then paste (Ctrl + V), drag/drop, choose an image or take a photo with Camera. For maximum photo detail, take a photo with the phone camera and select Photo / crop. Right-click, long-touch or use ⋯ for copy, paste and remove. Include RESULT and UNIT headers for standard reports, or date headers / Test name and dated rows for historical tables. Use the same patient and specimen time. Images stay in this tab until removed or reloaded. Removing images keeps PRE. Clear all before switching patients. Device clipboard copies are outside this tab; clear them after use.</p><input type="file" id="ocr-files" accept="image/png,image/jpeg,image/webp,image/bmp" multiple hidden aria-label="Upload lab screenshots"><input type="file" id="ocr-camera-files" accept="image/*" capture="environment" hidden aria-label="Take lab photo with rear camera"><input type="file" id="ocr-photo-files" accept="image/*" hidden aria-label="Choose full-resolution photo to crop"><label><input type="checkbox" id="bht-mode"> ICU BHT chart (handwritten; verify every reading)</label><div id="ocr-slots" class="ocr-slots"></div><div id="ocr-status" role="status" aria-live="polite"></div>
 <div id="ocr-context-menu" role="menu" aria-label="Screenshot actions" hidden>
 <div id="ocr-context-title">Screenshot</div>
@@ -565,6 +565,1244 @@ const l=$('tbil-low').value,h=$('tbil-high').value,lo=l===''?null:Number(l),hi=h
 const valid=(lo===null||Number.isFinite(lo)&&lo>=0)&&(hi===null||Number.isFinite(hi)&&hi>0)&&(lo===null||hi===null||lo<hi);
 adult['T.BIL']=[valid?lo:null,valid?hi:null,'µmol/L',$('tbil-exclusive').checked];
 $('tbil-range-status').textContent=!valid?'Invalid interval; T.BIL flags disabled.':lo===null&&hi===null?'Local interval not entered; T.BIL is unflagged.':'Adult T.BIL reference configured for this session.';
+}
+function gasLine(line){
+ const m=line.match(/^\s*(ABG|VBG|CBG|A\/VBG)\b\s*:?\s*(.*)$/i);if(!m)return line;
+ const body=m[2];const aliases=[['LAC','lactate|lact|lac'],['PH','ph'],['PCO2','paco2|pvco2|pco2'],['PO2','pao2|pvo2|po2'],['HCO3','hco3(?:-)?|bicarbonate'],['BE','base excess|be'],['SBE','sbe|be\\(ecf\\)'],['SBC','sbc|standard bicarbonate'],['SO2','sao2|svo2|so2|o2sat'],['SPO2','spo2'],['FIO2','fio2'],['TCO2','tco2|ctco2'],['GLU','glucose|glu'],['NA','sodium|na'],['K','potassium|k'],['CL','chloride|cl'],['ICA','ionized calcium|ionised calcium|ica|ca\\+\\+'],['CA','ca'],['THB','thb|cthb'],['HB','hb|hgb'],['HCT','hct'],['COHB','cohb|fcohb'],['METHB','methb|fmethb'],['O2HB','o2hb|fo2hb'],['HHB','hhb|fhhb'],['AG','anion gap|ag'],['TEMP','temperature|temp'],['P/F','p\\/f|pf ratio']];
+ const lookup=aliases.map(([k,p])=>[k,new RegExp('^(?:'+p+')updateTBilRange();let s=$('src').value;let vbg=[];s=s.replace(/^\s*(?:ABG|VBG|CBG|A\/VBG)\b\s*:?[ \t]*[^\n]*/gim,m=>{vbg.push(gasLine(m));return ''});let vals={},warnings=[];const aki=/\bAKI\b|acute kidney injury/i.test(s);const baseline=s.match(/^\s*\(baseline[^\n]*\)\s*$/gim)||[];const meta=demographics(s,warnings);s=normalizeLabNotes(meta.s);if(baseline.length)warnings.push('Baseline notes retained separately in output.');const incompatibleCreatUnit=/\b(?:creat(?:inine)?|cr)\s*[:=]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*(?:mg\s*\/\s*d[lL]|mmol\s*\/\s*[lL])/i.test(s);const incompatibleTBilUnit=/(?:^|[\s,;])(?:tb|t\.?\s*bil(?:irubin)?|total\s+bilirubin|bilirubin\s*,?\s*total)\s*[:=]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*(?:mg\s*\/\s*d[lL]|mmol\s*\/\s*[lL])/i.test(s);if(incompatibleTBilUnit)warnings.push('T.BIL unit incompatible: reference limits require µmol/L.');if(incompatibleCreatUnit)warnings.push('Creatinine unit incompatible: renal estimates require µmol/L.');let remainder=s.replace(rx,(m,label,value)=>{let key=textKey(label);if(vals[key]!==undefined){warnings.push('Duplicate '+key+': '+value+' (first retained)')}else vals[key]=readings(value).join(' > ');return ' '});remainder=remainder.replace(/^\s*(?:PRE|POST)\s*$/gim,'').replace(/^[\s,;]+|[\s,;]+$/g,'');if(remainder)warnings.push('Unparsed input (review):\n'+remainder);let renal=[];if(aki)warnings.push('AKI mentioned: renal estimates withheld because creatinine may not be stable.');else if(!incompatibleCreatUnit&&vals.creat!==undefined){const series=readings(vals.creat);if(series.length>1&&series.some(v=>!Number.isFinite(Number(v))||Number(v)<=0))warnings.push('Renal trend withheld: exact positive creatinine readings required.');else{const all=series.map(v=>renalLines({...vals,creat:v},meta,warnings));for(const label of ['CRCL','EGFR']){const items=all.map(a=>a.find(x=>x.startsWith(label+' ')));if(items.every(Boolean))renal.push(label+' '+items.map(x=>x.slice(label.length+1)).join(' > '));}}}$('out').value=!$('src').value.trim()?'':groups.map(g=>g.filter(k=>($('missing').checked&&!optional.has(k))||vals[k]!==undefined).map(k=>k+(vals[k]!==undefined?' '+((k==='creat'&&incompatibleCreatUnit)||(k==='T.BIL'&&incompatibleTBilUnit)?vals[k]:readings(vals[k]).map(v=>mark(k,v)).join(' > ')):'')+(k==='creat'&&renal.length?'\n\n'+renal.join('\n'):'')).join('\n')).filter(Boolean).concat(vbg,baseline.map(x=>x.trim())).join('\n\n').toUpperCase().replace(/ ML\/MIN/g,' mL/min');if(Object.keys(active).length){const skipped=Object.keys(vals).filter(k=>{let r=active[k];return !r||(r[0]==null&&r[1]==null)||readings(vals[k]).some(v=>!Number.isFinite(Number(v)))});if(skipped.length)warnings.push('Not automatically assessed: '+skipped.join(', '));if(vbg.length)warnings.push('Blood gas values not automatically assessed.');} renderRanges();$('warning').textContent=warnings.join('\n');$('status').textContent='';} for(const k of ['tbil-low','tbil-high','tbil-exclusive']){$(k).oninput=format;$(k).onchange=format;} $('src').oninput=format;$('convert').onclick=format;$('missing').onchange=format;for(const k of ['age','unit','sex','weight','height','basis'])$(k).oninput=format;$('sample').onclick=()=>{$('src').value='70yo/M/70kg\nTWC 5.9, HB 15, PLT 200, HCT 43.8\nurea 4.61, na 137, k 4.02, creat 97\nca 2.34, mg 0.85, po4 1.32\nAST 20, CK 237, LDH 213.2\nCKMB 18\nVBG: pH 7.355, hco3 28.9, lact 0.5, glu 4.9, k 3.9';format()};$('clear').onclick=()=>{for(let k of ['src','out','age','sex','weight','height'])$(k).value='';$('warning').textContent='';$('unit').value='y';$('basis').value='actual';format()};$('copy').onclick=async()=>{if($('copy').disabled)return;try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();if(!document.execCommand('copy')){$('status').textContent='Select and copy manually';return}}$('status').textContent='Copied!'};</script>
+<script src="./ocr/worker-00.js"></script>
+<script src="./ocr/worker-01.js"></script>
+<script src="./ocr/worker-02.js"></script>
+<script src="./ocr/worker-03.js"></script>
+<script src="./ocr/worker-04.js"></script>
+<script src="./ocr/worker-05.js"></script>
+<script src="./ocr/worker-06.js"></script>
+<script src="./ocr/worker-07.js"></script>
+<script src="./ocr/worker-08.js"></script>
+<script src="./ocr/worker-09.js"></script>
+<script src="./ocr/worker-10.js"></script>
+<script src="./ocr/worker-11.js"></script>
+<script src="./ocr/worker-12.js"></script>
+<script src="./ocr/worker-13.js"></script>
+<script src="./ocr/worker-14.js"></script><script id="ocr-worker-data" type="application/octet-stream"></script><script>document.getElementById("ocr-worker-data").textContent=window.HDOcrChunks.join("");delete window.HDOcrChunks;</script>
+<script>// Find long dark strokes in the original screenshot before scaling. Only
+// remove them when intersecting horizontal and vertical table borders agree.
+function cleanGrid(rgba,w,h){
+  const horiz=[],vert=[];
+  const dark=(p)=>Math.max(rgba[p],rgba[p+1],rgba[p+2])<235;
+  function scan(count,len,horizontal,out,minimum){
+    for(let i=0;i<count;i++){
+      let start=-1,bestStart=0,bestEnd=0;
+      for(let j=0;j<=len;j++){
+        if(j<len&&dark(4*(horizontal?i*w+j:j*w+i))){
+          if(start<0)start=j;
+        }else if(start>=0){
+          if(j-start>bestEnd-bestStart){bestStart=start;bestEnd=j;}
+          start=-1;
+        }
+      }
+      if(bestEnd-bestStart>=len*minimum)out.push({i,start:bestStart,end:bestEnd});
+    }
+  }
+  scan(h,w,true,horiz,.35);scan(w,h,false,vert,.35);
+  const intersect=(a,b)=>a.i>=b.start-2&&a.i<b.end+2&&b.i>=a.start-2&&b.i<a.end+2;
+  const hs=horiz.filter(a=>vert.filter(b=>intersect(a,b)).length>=3);
+  const vs=vert.filter(b=>hs.filter(a=>intersect(a,b)).length>=4);
+  function positions(lines){
+    const groups=[];
+    for(const line of lines){
+      const last=groups[groups.length-1];
+      if(last&&line.i<=last[last.length-1]+1)last.push(line.i);else groups.push([line.i]);
+    }
+    return groups.map(g=>(g[0]+g[g.length-1])/2);
+  }
+  const xs=positions(vs),ys=positions(hs);
+  const median=a=>a.slice().sort((a,b)=>a-b)[Math.floor(a.length/2)];
+  if(xs.length>=3&&ys.length>=4){
+    // A tight crop may remove an outside border. Recover only when multiple
+    // perpendicular lines actually reach that edge. Do not invent right columns.
+    if(xs[0]>12&&hs.filter(a=>a.start<=2).length>=hs.length*.7)xs.unshift(0);
+    if(ys[0]>8&&vs.filter(b=>b.start<=2).length>=vs.length*.7)ys.unshift(0);
+    const rowHeight=median(ys.slice(1).map((y,i)=>y-ys[i]));
+    const lastGap=h-ys[ys.length-1];
+    if(lastGap>=rowHeight*.75&&lastGap<=rowHeight*1.25&&vs.filter(b=>b.end>=h-2).length>=vs.length*.7)ys.push(h);
+  }
+  if(xs.length<4||ys.length<5||xs.some((x,i)=>i&&x-xs[i-1]<12)||ys.some((y,i)=>i&&y-ys[i-1]<8))return null;
+  // The darkest RGB channel gives red/blue lab values the same contrast
+  // as black text. This copy is used for recognition only.
+  for(let p=0;p<rgba.length;p+=4){
+    const v=Math.min(rgba[p],rgba[p+1],rgba[p+2]);rgba[p]=rgba[p+1]=rgba[p+2]=v;
+  }
+  const white=(x,y)=>{const p=4*(y*w+x);rgba[p]=rgba[p+1]=rgba[p+2]=255;};
+  for(const a of hs)for(let x=a.start;x<a.end;x++)white(x,a.i);
+  for(const b of vs)for(let y=b.start;y<b.end;y++)white(b.i,y);
+  return {xs,ys};
+}
+// Make only explicit ALT synonym/qualifier matches; no fuzzy matching
+// against other enzymes. Spaces, hyphens and line breaks can vary in OCR.
+function matchOCRLabel(label,patterns){
+  const text=String(label||'').trim().replace(/\s+/g,' ');
+  const exact=patterns.find(([k,p])=>new RegExp('^(?:'+p+')$','i').test(text))?.[0];
+  if(exact)return exact;
+  const compact=text.replace(/[^a-z0-9]/gi,'').toLowerCase();
+  if(['crp','creactiveprotein','creactiveproteincrp','crpcreactiveprotein'].includes(compact))return 'CRP';
+  const names=['alanineaminotransferase','alaninetransaminase','glutamicpyruvictransaminase','serumglutamicpyruvictransaminase'];
+  const short=['alt','sgpt','altsgpt','sgptalt'];
+  if(short.includes(compact)||names.some(n=>compact===n||short.some(q=>compact===n+q||compact===q+n)))return 'ALT';
+  // Complete enzyme names and explicit acronym/total variants only.
+  // CK-MB and LDH isoenzymes must not match the total enzyme.
+  const ckNames=['creatinekinase','creatinephosphokinase'];
+  const ckShort=['ck','cpk'];
+  const ldhNames=['lactatedehydrogenase','lacticdehydrogenase','lacticaciddehydrogenase'];
+  const enzymeMatch=(full,short)=>short.some(q=>compact===q||compact===q+'total'||compact==='total'+q)||full.some(n=>compact===n||compact==='total'+n||compact===n+'total'||short.some(q=>compact===n+q||compact===q+n));
+  if(enzymeMatch(ckNames,ckShort))return 'CK';
+  if(enzymeMatch(ldhNames,['ldh']))return 'LDH';
+  return '';
+}
+function readingOrder(words){
+  const lines=[];
+  for(const w of words.slice().sort((a,b)=>a.y-b.y)){
+    let line=lines.find(l=>Math.abs(l.y-w.y)<=Math.max(3,w.h*.55));
+    if(!line){line={y:w.y,words:[]};lines.push(line);}
+    line.words.push(w);
+  }
+  return lines.flatMap(l=>l.words.sort((a,b)=>a.x-b.x));
+}
+function gridTable(tsv,grid){
+  if(!grid)return null;
+  const {xs,ys}=grid;
+  const cell=(bounds,p)=>bounds.findIndex((v,i)=>i<bounds.length-1&&p>=v&&p<bounds[i+1]);
+  const table=new Map();
+  const words=String(tsv||'').split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c[0]==='5'&&c[11]?.trim()).map(c=>({t:c[11],x:+c[6]+(+c[8])/2,y:+c[7]+(+c[9])/2,h:+c[9],conf:+c[10]}));
+  for(const word of words){
+    const row=cell(ys,word.y),col=cell(xs,word.x);
+    if(row<0||col<0)continue;
+    const k=row+':'+col;if(!table.has(k))table.set(k,[]);table.get(k).push(word);
+  }
+  return (r,c)=>readingOrder(table.get(r+':'+c)||[]);
+}
+
+function parseGridHistory(tsv,patterns,grid){
+  if(!grid)return null;
+  const {xs,ys}=grid,get=gridTable(tsv,grid);
+  const datePattern=/^\d{2}\/\d{2}\/\d{4}$/;
+  let header=-1,columns=[];
+  for(let r=0;r<ys.length-1;r++){
+    const candidates=[];
+    for(let c=1;c<xs.length-1;c++){
+      const ds=get(r,c).filter(w=>datePattern.test(w.t));
+      if(ds.length===1)candidates.push({col:c,date:ds[0].t});
+    }
+    if(candidates.length>columns.length){header=r;columns=candidates;}
+  }
+  if(columns.length<2)return null;
+  const rows=[];
+  for(let r=header+1;r<ys.length-1;r++){
+    const labelWords=get(r,0);const label=labelWords.map(w=>w.t).join(' ').trim();
+    const key=matchOCRLabel(label,patterns);
+    const cells=columns.map(c=>{
+      const ws=get(r,c.col);
+      const raw=ws.map(w=>w.t).join(' ').replace(/\s*\(\s*[HL]\s*\)\s*$/i,'').trim();
+      return {value:/^\d+(?:\.\d+)?$/.test(raw)?raw:'',confidence:ws.length?Math.min(...ws.map(w=>w.conf),...labelWords.map(w=>w.conf)):0,valueConfidence:ws.length?Math.min(...ws.map(w=>w.conf)):0};
+    });
+    if(key||(/[a-z]/i.test(label)&&cells.some(c=>c.value)))rows.push({key,label,cells,gridRow:r});
+  }
+  if(!rows.some(r=>r.key))return null;
+  return {dates:columns.map(c=>c.date),rows,error:columns.length<xs.length-2?'Some date columns were unreadable or cropped. Only recognised dates are shown. Verify against the original.':''};
+}
+
+
+// Use the detected physical columns for standard RESULT/UNIT reports too.
+function parseGridStandard(tsv,patterns,grid){
+  if(!grid)return null;
+  const get=gridTable(tsv,grid),{xs,ys}=grid;
+  let resultCol=-1,unitCol=-1,header=-1;
+  const content=(r,c)=>get(r,c).map(w=>w.t).join(' ').trim();
+  for(let r=0;r<ys.length-1;r++){
+    let res=-1,unit=-1;
+    for(let c=1;c<xs.length-1;c++){
+      if(/^result$/i.test(content(r,c)))res=c;
+      if(/^units?$/i.test(content(r,c)))unit=c;
+    }
+    if(res>=1&&unit>res){header=r;resultCol=res;unitCol=unit;break;}
+  }
+  if(header<0)return null;
+  const rows=[];
+  for(let r=header+1;r<ys.length-1;r++){
+    const labelWords=get(r,0),label=content(r,0);
+    const key=matchOCRLabel(label,patterns);
+    const raw=content(r,resultCol).replace(/^[HL]\s+/i,'').replace(/\s*\(\s*[HL]\s*\)\s*$/i,'').replace(/\s*[HL*]$/i,'').trim();
+    const value=numOCR.test(raw)?raw.replace(/\s+/g,''):'';
+    const unit=content(r,unitCol),vw=get(r,resultCol);
+    const valueConfidence=vw.length?Math.min(...vw.map(w=>w.conf)):0;
+    const confidence=labelWords.length?Math.min(valueConfidence,...labelWords.map(w=>w.conf)):0;
+    if(key||(/[a-z]/i.test(label)&&value&&unit))rows.push({key,label,value,unit,confidence,valueConfidence,gridRow:r,include:!!key&&!!value&&confidence>=75&&defaultOCRInclude(key),raw});
+  }
+  return rows.some(r=>r.key)?{headers:1,rows}:null;
+}
+async function cropGridLabel(prepared,row){
+  // Local-only crop from the same cleaned bitmap, with white padding.
+  const img=await createImageBitmap(new Blob([prepared.cleaned],{type:'image/png'}));
+  try{
+    const x=Math.max(0,Math.floor(prepared.grid.xs[0])+1),y=Math.max(0,Math.floor(prepared.grid.ys[row])+1);
+    const w=Math.min(img.width,Math.ceil(prepared.grid.xs[1])-1)-x,h=Math.min(img.height,Math.ceil(prepared.grid.ys[row+1])-1)-y;
+    if(w<=0||h<=0)throw new Error('Empty label crop');
+    const c=document.createElement('canvas');c.width=w+24;c.height=h+24;
+    const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,x,y,w,h,12,12,w,h);
+    const blob=await new Promise(resolve=>c.toBlob(resolve,'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }finally{img.close();}
+}
+async function retryEnzymeLabels(parsed,prepared,epoch){
+  const candidates=parsed.rows.filter(r=>!r.key&&!/(?:ck|cpk)[ -]?mb|\bmb\b|isoenzyme|isoform|ldh[ -]?[1-5]/i.test(r.label)&&/alanin|alani|sgpt|transferase|creatine|phosphokinase|kinase|lactate|lactic|dehydrogenase/i.test(r.label.replace(/\s+/g,'')) &&
+    (r.cells?r.cells.some(c=>c.value):r.value)).slice(0,4);
+  for(const row of candidates){
+    if(epoch!==ocrState.generation)return;
+    let image;
+    try{image=await cropGridLabel(prepared,row.gridRow);}catch(e){continue;}
+    if(epoch!==ocrState.generation)return;
+    const data=await callEngine('recognize',{image,options:{},output:{text:true,tsv:true}});
+    if(epoch!==ocrState.generation)return;
+    const words=String(data.tsv||'').split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c[0]==='5'&&c[11]?.trim());
+    const label=words.map(c=>c[11]).join(' ');
+    const key=matchOCRLabel(label,patterns);
+    if(!['ALT','CK','LDH'].includes(key)||!words.length)continue;
+    // Only recover a complete enzyme alias in the same row. Never guess values.
+    const confidence=Math.min(...words.map(c=>+c[10]));
+    row.key=key;row.label=label;
+    if(row.cells){for(const c of row.cells)c.confidence=Math.min(c.valueConfidence,confidence);}
+    else {row.confidence=Math.min(row.valueConfidence,confidence);row.include=!!row.value&&row.confidence>=75;}
+  }
+}
+
+/* Strict table extraction: only exact test aliases and numbers inside a detected RESULT column. */
+// Single-test history: Test: <name>, followed by dated RESULT/UNIT rows.
+// A report number or reference limit is never used as the result.
+function parseVerticalHistory(tsv,patterns){
+  const groups=new Map();
+  for(const l of String(tsv||'').split(/\r?\n/)){
+    const c=l.split('\t');if(c[0]!=='5'||!c[11]?.trim())continue;
+    const id=c.slice(1,5).join(':');
+    if(!groups.has(id))groups.set(id,[]);
+    groups.get(id).push({t:c[11].trim(),x:+c[6],y:+c[7],w:+c[8],h:+c[9],conf:+c[10]});
+  }
+  const lines=[...groups.values()].map(a=>a.sort((a,b)=>a.x-b.x)).sort((a,b)=>a[0].y-b[0].y);
+  const centre=w=>w.x+w.w/2;
+  const text=ws=>ws.map(w=>w.t).join(' ').trim();
+  const heading=ws=>{
+    const s=text(ws),m=s.match(/^test\s*(?::\s*|\s+)(.+)$/i);
+    if(!m)return null;
+    const label=m[1].trim(),key=matchOCRLabel(label,patterns);
+    return key?{key,label,confidence:Math.min(...ws.map(w=>w.conf))}:null;
+  };
+  let header=null;
+  for(let i=0;i<lines.length;i++){
+    const words=lines[i],res=words.find(w=>/^result$/i.test(w.t)),unit=words.find(w=>/^units?$/i.test(w.t));
+    if(!res||!unit||unit.x-res.x<20)continue;
+    const test=heading(words.filter(w=>centre(w)<res.x))||(i>0?heading(lines[i-1]):null);
+    if(!test)continue;
+    const gap=unit.x-res.x,ref=words.find(w=>/^ref\.?$/i.test(w.t)&&w.x>unit.x);
+    header={...test,i,left:res.x-gap*.22,right:unit.x-gap*.13,unitEnd:ref?ref.x-gap*.1:unit.x+gap*.85};break;
+  }
+  if(!header)return null;
+  function dateOf(s){
+    const m=s.match(/^(\d{1,2})\s*\/\s*(\d{1,2})\s*\/\s*(\d{4})(?=$|\s|[-–])/);
+    if(!m)return '';
+    const d=+m[1],mo=+m[2],y=+m[3],dt=new Date(Date.UTC(y,mo-1,d));
+    if(dt.getUTCFullYear()!==y||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d)return '';
+    return String(d).padStart(2,'0')+'/'+String(mo).padStart(2,'0')+'/'+m[3];
+  }
+  let records=[],missed=0,extraHeading=false;
+  for(const words of lines.slice(header.i+1)){
+    const leftWords=words.filter(w=>centre(w)<header.left),left=text(leftWords);
+    if(/^test\s*:/i.test(left)){extraHeading=true;break;}
+    const date=dateOf(left);
+    if(!date){if(/laboratory\s+report/i.test(left))missed++;continue;}
+    const rw=words.filter(w=>centre(w)>=header.left&&centre(w)<header.right);
+    const raw=text(rw).replace(/^[HL](?=\s*[<>≤≥]?[+-]?(?:\d|\.\d))\s*/i,'').replace(/\s*\(\s*[HL]\s*\)\s*$/i,'').replace(/\s*[HL*]$/i,'').trim();
+    const value=numOCR.test(raw)?raw.replace(/\s+/g,''):'';
+    const unit=text(words.filter(w=>centre(w)>=header.right&&centre(w)<header.unitEnd));
+    const dateWord=leftWords[0];
+    const confidence=value&&rw.length?Math.min(header.confidence,dateWord?.conf??0,...rw.map(w=>w.conf)):0;
+    const top=Math.min(...words.map(w=>w.y))-2,bottom=Math.max(...words.map(w=>w.y+w.h))+2;
+    records.push({date,value,unit,confidence,labelDateConfidence:Math.min(header.confidence,dateWord?.conf??0),resultCrop:{left:header.left,right:header.right,top,bottom},unitCrop:{left:header.right,right:header.unitEnd,top,bottom}});
+  }
+  const notes=[];
+  if(missed)notes.push('Some report dates could not be read; verify the screenshot.');
+  if(extraHeading)notes.push('Multiple test headings detected; only the first test is shown. Use one screenshot per test.');
+  if(!records.length)notes.push('No valid dated results were detected. Include the heading and result columns.');
+  if(new Set(records.map(r=>r.date)).size!==records.length)notes.push('Multiple readings share a date; verify their order against the original report.');
+  // Most recent dates are selected initially. Within one date keep the
+  // report's displayed order (newest first), which historyRows reverses.
+  const dateKey=d=>d.split('/').reverse().join('');
+  records.sort((a,b)=>dateKey(b.date).localeCompare(dateKey(a.date)));
+  return {vertical:true,dates:records.map(r=>r.date),rows:[{key:header.key,label:header.label,cells:records.map(({date,...cell})=>cell)}],error:notes.join(' ')};
+}
+function mergeVerticalHistory(base,retry){
+  if(!retry?.vertical||retry.rows[0]?.key!==base.rows[0]?.key)return base;
+  if(!base.dates.length)return retry;
+  const originals=base.rows[0].cells,second=retry.rows[0].cells;
+  const notes=[];let disagreement=false;
+  for(let i=0;i<base.dates.length;i++){
+    const date=base.dates[i];
+    if(base.dates.filter(d=>d===date).length!==1||retry.dates.filter(d=>d===date).length!==1)continue;
+    const m=second[retry.dates.indexOf(date)],r=originals[i];
+    if(r.value&&m.value&&r.value!==m.value){
+      r.confidence=Math.min(r.confidence,74);r.conflict=true;disagreement=true;continue;
+    }
+    if(!r.value&&m.value&&m.confidence>=75){r.value=m.value;r.confidence=m.confidence;}
+    else if(r.value&&r.value===m.value)r.confidence=Math.max(r.confidence,m.confidence);
+    r.labelDateConfidence=Math.max(r.labelDateConfidence??0,m.labelDateConfidence??0);
+    const k=base.rows[0].key;
+    if(r.value===m.value&&unitCheck({key:k,unit:r.unit}).kind==='unclear'&&unitCheck({key:k,unit:m.unit}).kind==='match')r.unit=m.unit;
+    else if(r.value===m.value&&canonicalUnit(r.unit)&&canonicalUnit(m.unit)&&canonicalUnit(r.unit)!==canonicalUnit(m.unit)){
+      r.unit=r.unit+' / '+m.unit;r.confidence=Math.min(r.confidence,74);r.conflict=true;disagreement=true;
+    }
+  }
+  // A date seen on only one pass remains visible for manual review.
+  for(let i=0;i<retry.dates.length;i++){
+    const date=retry.dates[i];
+    if(!base.dates.includes(date)&&retry.dates.filter(d=>d===date).length===1){
+      base.dates.push(date);const {resultCrop,unitCrop,...extra}=second[i];originals.push({...extra,confidence:Math.min(second[i].confidence,74)});notes.push('An additional date was detected on the second pass; check the selection.');
+    }
+  }
+  const order=base.dates.map((d,i)=>i).sort((a,b)=>base.dates[b].split('/').reverse().join('').localeCompare(base.dates[a].split('/').reverse().join('')));
+  base.dates=order.map(i=>base.dates[i]);base.rows[0].cells=order.map(i=>originals[i]);
+  if(disagreement)notes.push('OCR passes disagree on a result or unit; verify the highlighted trend.');
+  base.error=[base.error,...new Set(notes)].filter(Boolean).join(' ');
+  return base;
+}
+
+function parseHistory(tsv,patterns){
+ const words=String(tsv||'').split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c[0]==='5'&&c[11]?.trim()).map(c=>({t:c[11],x:+c[6]+(+c[8])/2,y:+c[7]+(+c[9])/2,h:+c[9],conf:+c[10]}));
+ const dates=words.filter(w=>/^\d{2}\/\d{2}\/\d{4}$/.test(w.t));
+ if(dates.length<2)return null;
+ const header=dates.reduce((best,w)=>{const a=dates.filter(v=>Math.abs(v.y-w.y)<Math.max(8,w.h*.65));return a.length>best.length?a:best;},[]).sort((a,b)=>a.x-b.x);
+ if(header.length<2)return null;
+ const gap=header.slice(1).map((w,i)=>w.x-header[i].x).sort((a,b)=>a-b)[Math.floor((header.length-1)/2)];
+ if(gap<30||header.slice(1).some((w,i)=>Math.abs(w.x-header[i].x-gap)>gap*.25))return {dates:[],rows:[],error:'Date columns could not be aligned. Crop to the complete table and retry.'};
+ const cols=header.map(w=>({date:w.t,x:w.x}));
+ const lines=[];for(const w of words.filter(w=>w.y>header[0].y+header[0].h).sort((a,b)=>a.y-b.y)){let line=lines.find(l=>Math.abs(l.y-w.y)<Math.max(5,w.h*.5));if(!line){line={y:w.y,words:[]};lines.push(line);}line.words.push(w);}
+ const rows=[];for(const l of lines){const a=l.words.sort((a,b)=>a.x-b.x);const label=a.filter(w=>w.x<cols[0].x-gap*.5).map(w=>w.t).join(' ');const key=matchOCRLabel(label,patterns);if(!key)continue;
+ const cells=cols.map(c=>{const ws=a.filter(w=>Math.abs(w.x-c.x)<gap*.45);const raw=ws.map(w=>w.t).join(' ').replace(/\s*\([HL]\)\s*$/i,'').trim();return {value:/^\d+(?:\.\d+)?$/.test(raw)?raw:'',confidence:ws.length?Math.min(...ws.map(w=>w.conf)):0};});rows.push({key,label,cells});}
+ return {dates:cols.map(c=>c.date),rows,error:rows.length?'':'No recognised historical rows. Crop to the table.'};
+}
+function defaultOCRInclude(key){const fbc=groups[0].concat(groups[1]);return !fbc.includes(key)||['TWC','hb','plt'].includes(key);}
+function historyRows(item){if(item.history.bht){const ids=item.historySelected.slice().sort((a,b)=>a-b);return item.history.rows.map(r=>({key:r.key,label:r.label,value:ids.map(i=>r.cells[i]?.value||'').filter(Boolean).join(' > '),include:false,confidence:0,unit:'',historical:true}));}const ids=item.history.dates.map((d,i)=>i).filter(i=>item.historySelected.includes(i)).sort((a,b)=>{const key=d=>d.split('/').reverse().join('');return key(item.history.dates[a]).localeCompare(key(item.history.dates[b]))||b-a;});return item.history.rows.map(r=>{const cells=ids.map(i=>r.cells[i]);return {key:r.key,label:r.label,value:cells.map(c=>c.value).join(' > '),include:!!r.key&&defaultOCRInclude(r.key)&&cells.length>0&&cells.every(c=>c.value&&c.confidence>=75),confidence:Math.min(...cells.map(c=>c.confidence)),unit:item.history.vertical?[...new Set(cells.map(c=>c.unit||'not read'))].join(' · '):'',historical:true,...(item.history.vertical?{unitsProvided:true,units:cells.map(c=>c.unit||'')}: {})};});}
+
+function parseOCRTable(tsv,patterns){
+  const lines=new Map();
+  for(const line of String(tsv||'').split(/\r?\n/).slice(1)){
+    const c=line.split('\t'); if(c.length<12||c[0]!=='5'||!c[11].trim())continue;
+    const k=c.slice(1,5).join(':');
+    if(!lines.has(k))lines.set(k,[]);
+    lines.get(k).push({text:c.slice(11).join('\t').trim(),x:+c[6],y:+c[7],w:+c[8],h:+c[9],conf:+c[10]});
+  }
+  const groups=[...lines.values()].map(a=>a.sort((a,b)=>a.x-b.x)).sort((a,b)=>a[0].y-b[0].y);
+  const clean=t=>t.trim().replace(/^[^a-z0-9]+/i,'').replace(/\s+/g,' ').replace(/[:.]+$/,'').trim();
+  const matchLabel=t=>{const c=clean(t);return matchOCRLabel(c,patterns)||matchOCRLabel(c.replace(/\s+[HL]$/i,''),patterns);};
+  const numeric=/^[<>≤≥]?\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+  let header=null,headers=0,rows=[];
+  for(const words of groups){
+    const res=words.find(w=>/^result$/i.test(w.text));
+    const unit=words.find(w=>/^unit[s]?$/i.test(w.text));
+    if(res&&unit&&unit.x>res.x&&unit.x-res.x>20){
+      const ref=words.find(w=>/^ref\.?$/i.test(w.text)&&w.x>unit.x);
+      const gap=unit.x-res.x;
+      header={left:res.x-gap*.22,right:unit.x-gap*.13,unitEnd:ref?ref.x-gap*.10:unit.x+gap*.85};
+      headers++;continue;
+    }
+    if(!header)continue;
+    const text=words.filter(w=>w.x+w.w/2<header.left).map(w=>w.text).join(' ');
+    const key=matchLabel(text);
+    if(!text||!/[a-z]/i.test(text))continue;
+    const resultWords=words.filter(w=>w.x+w.w/2>=header.left&&w.x+w.w/2<header.right);
+    const raw=resultWords.map(w=>w.text).join(' ').replace(/^[HL]\s+/i,'').replace(/\s*[HL*]$/i,'').trim();
+    const value=numeric.test(raw)?raw.replace(/\s+/g,''):'';
+    const unitText=words.filter(w=>w.x+w.w/2>=header.right&&w.x+w.w/2<header.unitEnd).map(w=>w.text).join(' ');
+    // Keep recognised labels even when the value is unreadable. Other rows are visible
+    // only if an actual result and unit were detected, and require manual mapping.
+    if(!key&&(!value||!unitText))continue;
+    const conf=Math.min(...words.filter(w=>w.x+w.w/2<header.right).map(w=>w.conf));
+    const unitCrop={left:header.right,right:header.unitEnd,top:Math.min(...words.map(w=>w.y))-2,bottom:Math.max(...words.map(w=>w.y+w.h))+2};
+    rows.push({label:text,key,value,unit:unitText,confidence:Math.round(conf),include:Boolean(key&&value&&conf>=75&&defaultOCRInclude(key)),raw,unitCrop});
+  }
+  return {headers,rows};
+}
+
+/* All screenshots, results and object URLs live in memory only. */
+const ocrState={items:[],slotCount:4,activeSlot:1,running:false,worker:null,workerURL:null,serial:0,reject:null,generation:0};
+// Match only spelling/notation variants with identical numerical scale.
+// Unit prefixes and denominators are never silently changed.
+function canonicalUnit(unit){
+  let u=String(unit||'').trim().replace(/[µμ]/g,'u').replace(/³/g,'^3').replace(/⁶/g,'^6').replace(/⁹/g,'^9').replace(/¹²/g,'^12').replace(/×/g,'x').replace(/\s+/g,'').replace(/\.$/,'').toLowerCase();
+  u=u.replace(/^x(?=10)/,'').replace(/^10([369]|12)(?=\/)/,'10^$1');
+  const aliases={
+    '10^3/ul':'count9','10^9/l':'count9','10^6/ul':'count12','10^12/l':'count12',
+    'femtolitre':'fl','femtoliter':'fl','picogram':'pg','percent':'%',
+    'umol/l':'umol/l','micromol/l':'umol/l','mmol/l':'mmol/l','nmol/l':'nmol/l','pmol/l':'pmol/l',
+    'mol/l':'mol/l','g/dl':'g/dl','g/l':'g/l','mg/dl':'mg/dl','mg/l':'mg/l','ug/l':'ug/l',
+    'u/l':'u/l','iu/l':'u/l','miu/l':'miu/l','uiu/ml':'miu/l','iu/ml':'iu/ml',
+    'fl':'fl','pg':'pg','%':'%','l/l':'l/l','fraction':'l/l','mmhg':'mmhg','ng/ml':'ng/ml','ng/l':'ng/l'
+  };
+  return aliases[u]||'';
+}
+function unitCheck(r){
+  const expected=refs[r.key]?.[2]||'';
+  if(!r.key||!expected)return {kind:'unmapped',expected};
+  if(expected==='assay dependent')return {kind:r.unitConfirmation===r.key+'|'+expected?'confirmed':'variable',expected};
+  const target=canonicalUnit(expected);
+  if(r.unitsProvided){
+    const units=(r.units||[]).map(canonicalUnit);
+    if(units.length&&units.every(u=>u&&u===target))return {kind:'match',expected};
+    if(r.unitConfirmation===r.key+'|'+expected)return {kind:'confirmed',expected};
+    return {kind:units.some(u=>u&&u!==target)?'different':'unclear',expected};
+  }
+  const actual=canonicalUnit(r.unit);
+  if(actual&&actual===target)return {kind:'match',expected};
+  if(r.unitConfirmation===r.key+'|'+expected)return {kind:'confirmed',expected};
+  return {kind:actual?'different':'unclear',expected};
+}
+function unitReady(r){if(r.historical&&!r.unitsProvided)return true;return ['match','confirmed'].includes(unitCheck(r).kind);}
+function confirmUnit(r){
+  const check=unitCheck(r);
+  if(!check.expected||check.kind==='unmapped')return;
+  // Preserve the original OCR unit for audit/review; confirmation is bound to the parameter.
+  r.unitConfirmation=r.key+'|'+check.expected;invalidateReview();renderOCR();
+}
+function clearUnitConfirmation(r){delete r.unitConfirmation;invalidateReview();renderOCR();}
+function unitExceptions(item){return item.rows.filter(r=>(!r.historical||r.unitsProvided)&&r.include&&unitCheck(r).kind==='unclear');}
+function confirmUnclearUnits(item){
+  for(const r of unitExceptions(item))r.unitConfirmation=r.key+'|'+unitCheck(r).expected;
+  invalidateReview();renderOCR();
+}
+
+const numOCR=/^[<>≤≥]?\s*[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d+)?$/;
+const make=(tag,cls,text)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
+function reportOCR(t){$('ocr-status').textContent=t;}
+function signature(i){return JSON.stringify([i.rows,i.historySelected]);}
+function imported(i){return !!i.saved && i.state==='done' && signature(i)===i.saved.sig;}
+function syncOCR(){
+  const queue=ocrState.items.filter(i=>!imported(i));
+  const pending=queue.length>0;
+  for(const i of ocrState.items)if(i.badge&&i.saved){
+    i.badge.textContent=imported(i)?'Imported':'Edited';
+    i.badge.className='ocr-slot-state'+(imported(i)?' imported':'');
+  }
+  $('verify-label').hidden=$('ocr-import').hidden=!pending;
+  $('ocr-import').textContent=queue.some(i=>i.saved)?'Apply verified changes':'Accept & import';
+  const all=queue.flatMap(i=>i.rows);
+  const selected=all.filter(r=>r.include), unresolved=selected.filter(r=>!unitReady(r));
+  $('ocr-selection').textContent=all.length?selected.length+' / '+all.length+' rows selected · '+unresolved.length+' unit/mapping check(s) pending. Unchecked rows are excluded.':'';
+  $('copy').disabled=pending||ocrState.running;
+  $('ocr-import').disabled=ocrState.running||!selected.length||unresolved.length>0||!$('ocr-confirm').checked;
+  $('ocr-confirm').disabled=ocrState.running||!pending||unresolved.length>0;
+  $('ocr-discard').disabled=!ocrState.items.length;
+  const active=getSlot(ocrState.activeSlot);
+  $('ocr-rerun').hidden=!active||!!active.saved;
+  $('ocr-rerun').disabled=ocrState.running;
+  $('ocr-rerun').textContent=active?.photoInfo?(active.photoEnhance?'Retry original':'Retry sharpened'):'Retry active';
+  $('ocr-review').hidden=!ocrState.items.length;
+}
+function invalidateReview(){ $('ocr-confirm').checked=false;syncOCR(); }
+function removeOCR(item){closeScreenshotMenu();URL.revokeObjectURL(item.url);ocrState.items=ocrState.items.filter(x=>x!==item);if(ocrState.activeSlot===item.slot)ocrState.activeSlot=ocrState.items[0]?.slot??item.slot;closeImage();invalidateReview();renderOCR();reportOCR('Screenshot removed. PRE unchanged.');}
+function stopEngine(){
+  if(ocrState.worker){ocrState.worker.terminate();ocrState.worker=null;}
+  if(ocrState.workerURL){URL.revokeObjectURL(ocrState.workerURL);ocrState.workerURL=null;}
+  if(ocrState.reject){const reject=ocrState.reject;ocrState.reject=null;reject(new Error('OCR cancelled'));}
+}
+function discardOCR(){
+  endCamera();closeScreenshotMenu();screenshotMenu.copy=null;screenshotMenu.suppressUntil=0;
+  ocrState.generation++;stopEngine();ocrState.running=false;
+  for(const item of ocrState.items)URL.revokeObjectURL(item.url);
+  ocrState.items=[];ocrState.slotCount=4;ocrState.activeSlot=1;closeImage();$('ocr-confirm').checked=false;$('ocr-files').value='';reportOCR('');renderOCR();
+}
+function callEngine(action,payload){
+  return new Promise((resolve,reject)=>{
+    const w=ocrState.worker,id=String(++ocrState.serial);
+    const timer=setTimeout(()=>{ocrState.reject=null;stopEngine();reject(new Error('OCR timed out. Try a smaller screenshot.'));},90000);
+    const done=(err,value)=>{clearTimeout(timer);ocrState.reject=null;err?reject(err):resolve(value);};
+    ocrState.reject=err=>done(err);
+    w.onmessage=({data})=>{
+      if(data.jobId!==id)return;
+      if(data.status==='progress'){
+        const msg=data.data||{};reportOCR((msg.status||action)+' '+Math.round((msg.progress||0)*100)+'%');return;
+      }
+      if(data.status==='resolve')done(null,data.data);
+      if(data.status==='reject')done(new Error(String(data.data||'OCR failed')));
+    };
+    w.onerror=e=>done(new Error(e.message||'OCR worker could not start'));
+    w.postMessage({workerId:'local-ocr',jobId:id,action,payload});
+  });
+}
+function decodeAsset(id){return Uint8Array.from(atob($(id).textContent.trim()),c=>c.charCodeAt(0));}
+async function startEngine(){
+  if(ocrState.worker)return;
+  const url=URL.createObjectURL(new Blob([decodeAsset('ocr-worker-data')],{type:'text/javascript'}));
+  ocrState.workerURL=url;ocrState.worker=new Worker(url);
+  await callEngine('load',{options:{lstmOnly:true,corePath:'',logging:false}});
+  await callEngine('loadLanguage',{langs:'eng',options:{langPath:'https://local-ocr.invalid',cacheMethod:'none',gzip:true,lstmOnly:true}});
+  await callEngine('initialize',{langs:'eng',oem:1,config:{}});
+  await callEngine('setParameters',{params:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}});
+}
+// A mild local unsharp mask for explicitly requested photo retries only.
+// Luminance differences are bounded; the unchanged cropped image remains
+// available for verification and no numeric result is inferred from enhancement.
+function sharpenPhotoCanvas(ctx,w,h){
+  if(w<3||h<3)return;
+  const pixels=ctx.getImageData(0,0,w,h),a=pixels.data;
+  const row0=new Uint8Array(w),row1=new Uint8Array(w),row2=new Uint8Array(w);
+  const fill=(row,y)=>{for(let x=0;x<w;x++){let i=4*(y*w+x);row[x]=(a[i]*77+a[i+1]*150+a[i+2]*29)>>8;}};
+  let prev=row0,cur=row1,next=row2;fill(prev,0);fill(cur,1);fill(next,2);
+  for(let y=1;y<h-1;y++){
+    for(let x=1;x<w-1;x++){
+      const delta=Math.max(-24,Math.min(24,Math.round(.65*(cur[x]-(prev[x]+next[x]+cur[x-1]+cur[x+1])/4))));
+      let i=4*(y*w+x);a[i]+=delta;a[i+1]+=delta;a[i+2]+=delta;
+    }
+    if(y+2<h){let t=prev;prev=cur;cur=next;next=t;fill(next,y+2);}
+  }
+  ctx.putImageData(pixels,0,0);
+}
+async function imageBytes(item,enhanced=false){
+  const image=new Image();image.src=item.url;await image.decode();
+  if(image.naturalWidth*image.naturalHeight>24000000)throw new Error('Image too large; crop to the lab results table.');
+  const scale=Math.min(enhanced==='vertical'?(image.naturalWidth<700?3:2):enhanced?3:Math.min(2,Math.max(1,1500/image.naturalWidth)),Math.sqrt(12000000/(image.naturalWidth*image.naturalHeight)));
+  const canvas=document.createElement('canvas');canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);
+  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(item.photoInfo)ctx.imageSmoothingQuality='high';
+  ctx.drawImage(image,0,0,canvas.width,canvas.height);
+  if(item.photoInfo&&item.photoEnhance)sharpenPhotoCanvas(ctx,canvas.width,canvas.height);
+  const encode=async()=>{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Could not decode screenshot.');return new Uint8Array(await blob.arrayBuffer());};
+  if(enhanced==='vertical'){
+    const pixels=ctx.getImageData(0,0,canvas.width,canvas.height),a=pixels.data;
+    for(let i=0;i<a.length;i+=4){const v=Math.min(a[i],a[i+1],a[i+2]);a[i]=a[i+1]=a[i+2]=v;}
+    ctx.putImageData(pixels,0,0);
+  }
+  const original=await encode();
+  if(enhanced)return {original};
+  const source=document.createElement('canvas');source.width=image.naturalWidth;source.height=image.naturalHeight;
+  const sc=source.getContext('2d',{willReadFrequently:true});sc.fillStyle='white';sc.fillRect(0,0,source.width,source.height);sc.drawImage(image,0,0);
+  const pixels=sc.getImageData(0,0,source.width,source.height);
+  const grid=cleanGrid(pixels.data,source.width,source.height);
+  if(!grid)return {original};
+  sc.putImageData(pixels,0,0);
+  // Wide trend tables need upscaling too, to preserve small decimal points.
+  const gridScale=Math.min(source.width<700?3:2,Math.sqrt(12000000/(source.width*source.height)));
+  canvas.width=Math.round(source.width*gridScale);canvas.height=Math.round(source.height*gridScale);
+  if(item.photoInfo)ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,canvas.width,canvas.height);
+  if(item.photoInfo&&item.photoEnhance)sharpenPhotoCanvas(ctx,canvas.width,canvas.height);
+  return {original,cleaned:await encode(),grid:{xs:grid.xs.map(x=>x*canvas.width/source.width),ys:grid.ys.map(y=>y*canvas.height/source.height)}};
+}
+// Re-read unclear cardiac enzyme units at higher resolution. A second OCR
+// result must identify the same test and numeric reading with a real matching
+// unit; recognition never silently assigns a missing slash or guesses a unit.
+function mergeCardiacUnits(parsed,retry){
+  for(const r of parsed.rows){
+    if(!['AST','CK','LDH'].includes(r.key)||!r.include||!r.value||unitCheck(r).kind!=='unclear')continue;
+    if(parsed.rows.filter(x=>x.key===r.key).length!==1)continue;
+    const matches=retry.rows.filter(x=>x.key===r.key);
+    if(matches.length!==1)continue;
+    const m=matches[0];
+    if(m.value===r.value&&m.confidence>=75&&unitCheck(m).kind==='match'){
+      r.firstOCRUnit=r.unit;r.unit=m.unit;
+    }
+  }
+}
+async function cropUnitImage(prepared,rect){
+  const img=await createImageBitmap(new Blob([prepared.original],{type:'image/png'}));
+  try{
+    const x=Math.max(0,Math.floor(rect.left)),y=Math.max(0,Math.floor(rect.top));
+    const w=Math.min(img.width,Math.ceil(rect.right))-x,h=Math.min(img.height,Math.ceil(rect.bottom))-y;
+    if(w<2||h<2)throw new Error('Empty unit crop');
+    const canvas=document.createElement('canvas');canvas.width=w*2+32;canvas.height=h*2+32;
+    const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,x,y,w,h,16,16,w*2,h*2);
+    const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+    return new Uint8Array(await blob.arrayBuffer());
+  }finally{img.close();}
+}
+async function retryCardiacUnits(item,parsed,epoch,originalPrepared){
+  if(!parsed.rows.some(r=>['AST','CK','LDH'].includes(r.key)&&r.include&&r.value&&unitCheck(r).kind==='unclear'))return;
+  try{
+    const prepared=await imageBytes(item,true);
+    if(epoch!==ocrState.generation)return;
+    const enhanced=await callEngine('recognize',{image:prepared.original,options:{},output:{text:true,tsv:true}});
+    if(epoch!==ocrState.generation)return;
+    const retry=parseOCRTable(enhanced.tsv,patterns);
+    if(retry.headers)mergeCardiacUnits(parsed,retry);
+    const pending=parsed.rows.filter(r=>['AST','CK','LDH'].includes(r.key)&&r.include&&r.value&&r.unitCrop&&unitCheck(r).kind==='unclear');
+    if(!originalPrepared||!pending.length)return;
+    await callEngine('setParameters',{params:{tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'}});
+    try{
+      for(const row of pending){
+        if(epoch!==ocrState.generation)return;
+        const image=await cropUnitImage(originalPrepared,row.unitCrop);
+        if(epoch!==ocrState.generation)return;
+        const reread=await callEngine('recognize',{image,options:{},output:{text:true,tsv:true}});
+        if(epoch!==ocrState.generation)return;
+        const words=String(reread.tsv||'').split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c[0]==='5'&&c[11]?.trim());
+        const unit=words.map(c=>c[11]).join(' ');
+        if(words.length&&Math.min(...words.map(c=>+c[10]))>=75&&unitCheck({key:row.key,unit}).kind==='match'){
+          row.firstOCRUnit=row.unit;row.unit=unit;
+        }
+      }
+    }finally{if(epoch===ocrState.generation)await callEngine('setParameters',{params:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}});}
+  }catch(e){/* Existing extracted results remain available for manual review. */}
+}
+// Retry only the unreadable cells of a vertical trend, using its original
+// row/column bounds. Never accept a contradictory value or guess a unit.
+async function retryVerticalCells(hist,prepared,epoch){
+  const row=hist.rows[0],key=row.key;
+  const pending=row.cells.filter(c=>!c.conflict&&((c.resultCrop&&(!c.value||c.confidence<75))||(c.unitCrop&&unitCheck({key,unit:c.unit}).kind==='unclear'))).slice(0,6);
+  if(!pending.length)return;
+  const read=async rect=>{
+    const image=await cropUnitImage(prepared,rect);
+    if(epoch!==ocrState.generation)return null;
+    const data=await callEngine('recognize',{image,options:{},output:{text:true,tsv:true}});
+    if(epoch!==ocrState.generation)return null;
+    const ws=String(data.tsv||'').split(/\r?\n/).map(l=>l.split('\t')).filter(c=>c[0]==='5'&&c[11]?.trim());
+    return {text:ws.map(c=>c[11]).join(' ').trim(),confidence:ws.length?Math.min(...ws.map(c=>+c[10])):0};
+  };
+  try{
+    await callEngine('setParameters',{params:{tessedit_pageseg_mode:'7',preserve_interword_spaces:'1'}});
+    for(const c of pending){
+      if(epoch!==ocrState.generation)return;
+      if(c.resultCrop&&(!c.value||c.confidence<75)){
+        const r=await read(c.resultCrop);
+        if(epoch!==ocrState.generation)return;
+        const v=r?.text.replace(/^[HL](?=\s*[<>≤≥]?[+-]?(?:\d|\.\d))\s*/i,'').replace(/\s*\(\s*[HL]\s*\)\s*$/i,'').replace(/\s*[HL*]$/i,'').replace(/\s+/g,'')||'';
+        if(r&&numOCR.test(v)&&r.confidence>=75){
+          if(!c.value||c.value===v){c.value=v;c.confidence=Math.max(c.confidence,Math.min(c.labelDateConfidence??0,r.confidence));}
+          else {c.conflict=true;c.confidence=Math.min(c.confidence,74);hist.error=[hist.error,'OCR passes disagree on a result; verify the highlighted trend.'].filter(Boolean).join(' ');}
+        }
+      }
+      if(c.unitCrop&&unitCheck({key,unit:c.unit}).kind==='unclear'){
+        const u=await read(c.unitCrop);
+        if(epoch!==ocrState.generation)return;
+        if(u&&u.confidence>=75&&unitCheck({key,unit:u.text}).kind==='match')c.unit=u.text;
+      }
+    }
+  }catch(e){/* Keep the original review rows if crop OCR fails. */}
+  finally{if(epoch===ocrState.generation)await callEngine('setParameters',{params:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}});}
+}
+function parseBHT(tsv,grid){
+ const labels=['WBC','Hb','Hct','Plt','Urea','Na','K','Creat','Cl','T.Prot','Alb','Glob','ALP','ALT','AST','T.Bilirubin','Ca','Mg','PO4','CK','CKMB','LDH','CRP','INR'];
+ const aliases={'WBC':'TWC','Hb':'hb','Hct':'hct','Plt':'plt','Urea':'urea','Na':'na','K':'k','Creat':'creat','Cl':'cl','T.Prot':'TP','Alb':'Alb','Glob':'globulin','ALP':'ALP','ALT':'ALT','AST':'AST','T.Bilirubin':'T.BIL','Ca':'ca','Mg':'mg','PO4':'po4','CK':'CK','CKMB':'CKMB','LDH':'LDH','CRP':'CRP','INR':'INR'};
+ const get=grid&&gridTable(tsv,grid);let columns=[],header=-1;
+ if(get)for(let r=0;r<grid.ys.length-1;r++){const first=get(r,0).map(w=>w.t).join(' ');if(!/^date$/i.test(first.trim()))continue;header=r;for(let c=1;c<grid.xs.length-1;c++){const raw=get(r,c).map(w=>w.t).join('').trim();if(/^\d{1,2}\/\d{1,2}(?:\/\d{2,4})?$/.test(raw))columns.push({c,date:raw});}break;}
+ const rows=labels.filter(l=>keys.includes(aliases[l])).map(label=>({label,key:aliases[label],cells:columns.map(()=>({value:'',confidence:0}))}));
+ if(get&&header>=0)for(let r=header+1;r<grid.ys.length-1;r++){const label=get(r,0).map(w=>w.t).join(' ').trim();const key=matchOCRLabel(label,patterns)||aliases[labels.find(l=>l.toLowerCase()===label.toLowerCase())];const row=rows.find(x=>x.key===key);if(!row)continue;row.cells=columns.map(({c})=>{const raw=get(r,c).map(w=>w.t).join('').trim();return {value:/^\d+(?:\.\d+)?$/.test(raw)?raw:'',confidence:0};});}
+ if(!columns.length){columns=[{date:'Manual entry'}];for(const r of rows)r.cells=[{value:'',confidence:0}];}
+ return {bht:true,dates:columns.map(x=>x.date),rows,error:'Experimental BHT extraction. Verify date columns and every handwritten digit against the original. Blank or missed values: enter manually; select only verified rows. If alignment is wrong, clear the proposed values and transcribe manually.'};
+}
+async function runOCR(){
+  if(ocrState.running)return;
+  const epoch=ocrState.generation;ocrState.running=true;invalidateReview();
+  try{
+    for(const item of ocrState.items.filter(x=>x.state==='queued')){
+      if(epoch!==ocrState.generation)return;
+      item.state='reading';renderOCR();reportOCR('Loading local OCR engine…');
+      try{
+        await startEngine();if(epoch!==ocrState.generation)return;
+        const prepared=await imageBytes(item);if(epoch!==ocrState.generation)return;
+        if(item.bht){
+          const data=await callEngine('recognize',{image:prepared.cleaned||prepared.original,options:{},output:{text:true,tsv:true}});
+          if(epoch!==ocrState.generation)return;
+          item.history=parseBHT(data.tsv,prepared.grid);item.historySelected=item.history.dates.map((_,i)=>i).slice(-3);
+          item.rows=historyRows(item);item.headers=1;item.state='done';item.error=item.history.error;renderOCR();continue;
+        }
+        if(prepared.cleaned){
+          const clean=await callEngine('recognize',{image:prepared.cleaned,options:{},output:{text:true,tsv:true}});
+          if(epoch!==ocrState.generation)return;
+          const gridHistory=parseGridHistory(clean.tsv,patterns,prepared.grid);
+          if(gridHistory&&gridHistory.rows.some(r=>r.key&&r.cells.some(c=>c.value))){
+            await retryEnzymeLabels(gridHistory,prepared,epoch);if(epoch!==ocrState.generation)return;
+            item.history=gridHistory;item.historySelected=gridHistory.dates.map((_,i)=>i).slice(0,3);
+            item.rows=historyRows(item);item.headers=1;item.state='done';item.error=gridHistory.error;renderOCR();continue;
+          }
+          const gridStandard=parseGridStandard(clean.tsv,patterns,prepared.grid);
+          if(gridStandard){
+            await retryEnzymeLabels(gridStandard,prepared,epoch);if(epoch!==ocrState.generation)return;
+            await retryCardiacUnits(item,gridStandard,epoch);if(epoch!==ocrState.generation)return;
+            delete item.history;item.rows=gridStandard.rows;item.headers=gridStandard.headers;item.state='done';item.error='';renderOCR();continue;
+          }
+        }
+        const image=prepared.original;
+        const data=await callEngine('recognize',{image,options:{},output:{text:true,tsv:true}});
+        if(epoch!==ocrState.generation)return;
+        let vertical=parseVerticalHistory(data.tsv,patterns),verticalPrepared=prepared;
+        if(vertical||(/test\s*:/i.test(data.text||'')&&/laboratory\s+report/i.test(data.text||''))){
+          try{
+            const contrast=await imageBytes(item,'vertical');
+            if(epoch!==ocrState.generation)return;
+            const enhanced=await callEngine('recognize',{image:contrast.original,options:{},output:{text:true,tsv:true}});
+            if(epoch!==ocrState.generation)return;
+            const candidate=parseVerticalHistory(enhanced.tsv,patterns);
+            if(candidate){if(vertical?.dates.length)vertical=mergeVerticalHistory(vertical,candidate);else {vertical=candidate;verticalPrepared=contrast;}}
+          }catch(e){/* Keep the first extraction for review if retry fails. */}
+          if(epoch!==ocrState.generation)return;
+          if(vertical){await retryVerticalCells(vertical,verticalPrepared,epoch);if(epoch!==ocrState.generation)return;item.history=vertical;item.historySelected=vertical.dates.map((_,i)=>i).slice(0,3);item.rows=historyRows(item);item.headers=1;item.state='done';item.error=vertical.error;renderOCR();continue;}
+        }
+        let hist=parseHistory(data.tsv,patterns);
+        if(!hist || hist.error || !hist.rows.some(r=>r.cells.every(c=>c.value))){
+          const standard=parseOCRTable(data.tsv,patterns);
+          if(!standard.headers || hist){
+            await callEngine('setParameters',{params:{tessedit_pageseg_mode:'11',preserve_interword_spaces:'1'}});
+            try {const sparse=await callEngine('recognize',{image,options:{},output:{text:true,tsv:true}});const candidate=parseHistory(sparse.tsv,patterns);if(candidate&&!candidate.error)hist=candidate;}
+            finally {await callEngine('setParameters',{params:{tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'}});}
+          }
+        }
+        if(epoch!==ocrState.generation)return; if(hist){item.history=hist;item.historySelected=hist.dates.map((_,i)=>i).slice(0,3);item.rows=historyRows(item);item.headers=1;item.state="done";item.error=hist.error;renderOCR();continue;} delete item.history;
+        const parsed=parseOCRTable(data.tsv,patterns);
+        await retryCardiacUnits(item,parsed,epoch,prepared);if(epoch!==ocrState.generation)return;
+        item.rows=parsed.rows;item.headers=parsed.headers;item.state='done';item.error=parsed.headers?(parsed.rows.length?'':'No result rows detected. Crop to a clearer table.'):'No standard or historical table detected. Include RESULT/UNIT headers or at least two complete date columns.';
+        // No raw OCR patient identifiers retained or added to the EMR input.
+      }catch(e){if(epoch!==ocrState.generation)return;item.state='error';item.error=e.message;stopEngine();}
+      renderOCR();
+    }
+  }finally{
+    if(epoch===ocrState.generation){stopEngine();ocrState.running=false;reportOCR('Check highlighted exceptions and verify the selected results against the original screenshots.');renderOCR();
+      if(ocrState.items.some(x=>x.state==='queued'))runOCR();}
+  }
+}
+function getSlot(n){return ocrState.items.find(i=>i.slot===n);}
+function freeSlot(preferred=ocrState.activeSlot){
+  if(preferred>=1&&preferred<=12&&!getSlot(preferred))return preferred;
+  for(let i=1;i<=12;i++)if(!getSlot(i))return i;
+  return null;
+}
+function addImages(files,preferred=ocrState.activeSlot,photoInfo=null){
+  const valid=[...files].filter(f=>/^image\/(png|jpeg|webp|bmp)$/i.test(f.type));
+  if(!valid.length){reportOCR('Choose a PNG, JPEG, WebP or BMP screenshot.');return;}
+  let first=null;
+  for(const f of valid){
+    if(f.size>20*1024*1024){reportOCR('Image exceeds 20 MB. Crop it to the lab table.');continue;}
+    const slot=freeSlot(preferred);
+    if(!slot){reportOCR('Up to 12 screenshots per batch; remove an image to free a slot.');break;}
+    ocrState.slotCount=Math.max(ocrState.slotCount,slot);
+    ocrState.items.push({slot,url:URL.createObjectURL(f),imageBlob:f,state:'queued',rows:[],error:'',headers:0,photoInfo,bht:$('bht-mode').checked});
+    if(first===null)first=slot;preferred=slot+1;
+  }
+  if(first!==null){ocrState.activeSlot=first;invalidateReview();renderOCR();runOCR();}
+}
+function expandImage(item){
+  $('ocr-large-image').src=item.url;
+  $('ocr-image-title').textContent='Screenshot '+item.slot+' — original';
+  if(typeof $('ocr-dialog').showModal==='function')$('ocr-dialog').showModal();
+  else $('ocr-dialog').setAttribute('open','');
+}
+function closeImage(){
+  if(typeof $('ocr-dialog').close==='function'&&$('ocr-dialog').open)$('ocr-dialog').close();
+  else $('ocr-dialog').removeAttribute('open');
+  $('ocr-large-image').removeAttribute('src');
+}
+// Image clipboard actions are invoked only by the user's menu action.
+// The fallback copy is tab-local, and is cleared together with the patient.
+const screenshotMenu={slot:null,copy:null,press:null,suppressUntil:0};
+function cancelScreenshotPress(){
+  if(screenshotMenu.press){clearTimeout(screenshotMenu.press.timer);screenshotMenu.press=null;}
+}
+function closeScreenshotMenu(){
+  $('ocr-context-menu').hidden=true;screenshotMenu.slot=null;
+  cancelScreenshotPress();
+}
+function openScreenshotMenu(slot,x,y){
+  cancelScreenshotPress();
+  screenshotMenu.slot=slot;
+  const menu=$('ocr-context-menu'),item=getSlot(slot);
+  $('ocr-context-title').textContent='Screenshot '+slot;
+  $('ocr-context-copy').disabled=!item;
+  $('ocr-context-remove').disabled=!item||ocrState.running;
+  $('ocr-context-paste-local').hidden=!screenshotMenu.copy;
+  $('ocr-context-paste-local').disabled=!screenshotMenu.copy;
+  menu.hidden=false;menu.style.left='0px';menu.style.top='0px';
+  const rect=menu.getBoundingClientRect(),vw=window.innerWidth,vh=window.innerHeight;
+  menu.style.left=Math.max(6,Math.min(x,vw-rect.width-6))+'px';
+  menu.style.top=Math.max(6,Math.min(y,vh-rect.height-6))+'px';
+  const first=item?$('ocr-context-copy'):$('ocr-context-paste');
+  first.focus({preventScroll:true});
+}
+function startScreenshotPress(e,slot){
+  if(e.pointerType!=='touch'&&e.pointerType!=='pen')return;
+  cancelScreenshotPress();
+  const press={id:e.pointerId,x:e.clientX,y:e.clientY,timer:null};
+  screenshotMenu.press=press;
+  press.timer=setTimeout(()=>{
+    if(screenshotMenu.press!==press)return;
+    screenshotMenu.suppressUntil=Date.now()+1100;
+    openScreenshotMenu(slot,press.x,press.y);
+  },550);
+}
+function moveScreenshotPress(e){
+  const p=screenshotMenu.press;
+  if(p&&p.id===e.pointerId&&Math.hypot(e.clientX-p.x,e.clientY-p.y)>10)cancelScreenshotPress();
+}
+function installScreenshotMenu(box,slot){
+  box.oncontextmenu=e=>{e.preventDefault();e.stopPropagation();if(screenshotMenu.press||e.pointerType==='touch'||e.pointerType==='pen')screenshotMenu.suppressUntil=Date.now()+1100;openScreenshotMenu(slot,e.clientX,e.clientY);};
+  box.onpointerdown=e=>startScreenshotPress(e,slot);
+  box.onpointermove=moveScreenshotPress;
+  box.onpointerup=box.onpointercancel=box.onpointerleave=cancelScreenshotPress;
+}
+async function screenshotAsPNG(item){
+  if(item.imageBlob?.type==='image/png')return item.imageBlob;
+  const image=new Image();image.src=item.url;await image.decode();
+  const canvas=document.createElement('canvas');canvas.width=image.naturalWidth;canvas.height=image.naturalHeight;
+  const ctx=canvas.getContext('2d');ctx.drawImage(image,0,0);
+  const png=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!png)throw new Error('Image conversion failed');return png;
+}
+async function copyScreenshot(slot){
+  const item=getSlot(slot);closeScreenshotMenu();if(!item)return;
+  const epoch=ocrState.generation;
+  // Keep the explicitly copied original blob locally, even when the browser
+  // disallows device clipboard access. No persistent storage is used.
+  if(item.imageBlob)screenshotMenu.copy=item.imageBlob;
+  const png=screenshotAsPNG(item);
+  let written=false;
+  try{
+    if(navigator.clipboard?.write&&typeof ClipboardItem==='function'){
+      // Construct the item directly in the click gesture, with a PNG promise.
+      await navigator.clipboard.write([new ClipboardItem({'image/png':png})]);written=true;
+    }
+  }catch(e){/* browser may restrict clipboard access */}
+  try{
+    const blob=await png;
+    if(epoch!==ocrState.generation)return;
+    if(!screenshotMenu.copy)screenshotMenu.copy=blob;
+    reportOCR(written?'Screenshot '+slot+' copied to device clipboard.':'Screenshot '+slot+' copied within this tab. Use Paste in-app copy.');
+  }catch(e){
+    if(epoch===ocrState.generation)reportOCR(screenshotMenu.copy?'Screenshot copied within this tab. Use Paste in-app copy.':'Could not copy screenshot.');
+  }
+}
+async function pasteScreenshot(slot,local=false){
+  closeScreenshotMenu();
+  const epoch=ocrState.generation;
+  if(local){
+    if(screenshotMenu.copy)addImages([screenshotMenu.copy],slot);
+    else reportOCR('No in-app screenshot has been copied.');
+    return;
+  }
+  if(!navigator.clipboard?.read){
+    ocrState.activeSlot=slot;renderOCR();reportOCR('Device clipboard access is unavailable. Use Ctrl+V, Choose image or Paste in-app copy.');return;
+  }
+  try{
+    const contents=await navigator.clipboard.read();
+    if(epoch!==ocrState.generation)return;
+    const images=[];
+    for(const entry of contents){
+      const type=['image/png','image/jpeg','image/webp','image/bmp'].find(t=>entry.types.includes(t));
+      if(type)images.push(await entry.getType(type));
+      if(epoch!==ocrState.generation)return;
+    }
+    if(!images.length){ocrState.activeSlot=slot;renderOCR();reportOCR('No supported image in the device clipboard. Copy a screenshot first.');return;}
+    addImages(images,slot);
+  }catch(e){
+    if(epoch!==ocrState.generation)return;
+    ocrState.activeSlot=slot;renderOCR();reportOCR('Clipboard access blocked. Use Ctrl+V, Choose image or Paste in-app copy.');
+  }
+}
+$('ocr-context-copy').onclick=()=>{const slot=screenshotMenu.slot;copyScreenshot(slot);};
+$('ocr-context-paste').onclick=()=>{const slot=screenshotMenu.slot;pasteScreenshot(slot);};
+$('ocr-context-paste-local').onclick=()=>{const slot=screenshotMenu.slot;pasteScreenshot(slot,true);};
+$('ocr-context-remove').onclick=()=>{const item=getSlot(screenshotMenu.slot);closeScreenshotMenu();if(item&&!ocrState.running)removeOCR(item);};
+document.addEventListener('pointerdown',e=>{
+  if(!$('ocr-context-menu').hidden&&!$('ocr-context-menu').contains(e.target))closeScreenshotMenu();
+});
+document.addEventListener('click',e=>{
+  if(Date.now()<screenshotMenu.suppressUntil&&e.target.closest?.('#ocr-slots')){e.preventDefault();e.stopImmediatePropagation();screenshotMenu.suppressUntil=0;}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ocr-context-menu').hidden){e.preventDefault();closeScreenshotMenu();}});
+$('ocr-context-menu').onkeydown=e=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(e.key))return;
+  const buttons=[...$('ocr-context-menu').querySelectorAll('button')].filter(b=>!b.disabled&&!b.hidden);
+  if(!buttons.length)return;
+  const i=buttons.indexOf(document.activeElement);
+  const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:e.key==='ArrowDown'?(i+1)%buttons.length:(i-1+buttons.length)%buttons.length;
+  e.preventDefault();buttons[next].focus();
+};
+if(typeof window!=='undefined'){
+  window.addEventListener('resize',closeScreenshotMenu);
+  window.addEventListener('scroll',closeScreenshotMenu,true);
+}
+
+function chooseSlot(slot){closeScreenshotMenu();ocrState.activeSlot=slot;renderOCR();}
+function renderOCR(){
+  // Normalise old or test-created entries without altering their results.
+  ocrState.items.forEach((x,i)=>{if(!x.slot)x.slot=i+1;});
+  const container=$('ocr-slots');container.replaceChildren();
+  for(let slot=1;slot<=ocrState.slotCount;slot++){
+    const item=getSlot(slot),selected=ocrState.activeSlot===slot;
+    const box=make('article','ocr-slot'+(selected?' selected':'')+(item?' filled':''));
+    installScreenshotMenu(box,slot);box.tabIndex=0;box.setAttribute('aria-label','Screenshot '+slot+(item?', '+item.state:', empty'));
+    box.onclick=e=>{if(e.target.closest&&e.target.closest('button'))return;chooseSlot(slot);};
+    box.onkeydown=e=>{if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){e.preventDefault();const r=box.getBoundingClientRect();openScreenshotMenu(slot,r.left+12,r.top+12);return;}if(e.target===box&&(e.key==='Enter'||e.key===' ')){e.preventDefault();chooseSlot(slot);}};
+    box.ondragover=e=>{e.preventDefault();box.classList.add('drag');};box.ondragleave=()=>box.classList.remove('drag');
+    box.ondrop=e=>{e.preventDefault();box.classList.remove('drag');addImages(e.dataTransfer.files,slot);};
+    const head=make('div','ocr-slot-head');
+    head.append(make('strong','','Screenshot '+slot));
+    if(item){
+      const status=item.state==='done'?(item.rows.length?item.rows.length+' rows':'Check'):item.state==='reading'?'Reading…':item.state==='error'?'Error':'Queued';
+      item.badge=make('span','ocr-slot-state',status);head.append(item.badge);
+    }else head.append(make('span','ocr-slot-state','Empty'));
+    const menuButton=make('button','ocr-menu-trigger','⋯');menuButton.type='button';menuButton.title='Screenshot actions';menuButton.setAttribute('aria-label','Screenshot '+slot+' actions');menuButton.setAttribute('aria-haspopup','menu');menuButton.onclick=e=>{e.stopPropagation();const r=menuButton.getBoundingClientRect();openScreenshotMenu(slot,r.left,r.bottom+4);};head.append(menuButton);
+    box.append(head);
+    if(item){
+      const thumb=make('button','ocr-thumb');thumb.type='button';thumb.title='Open original screenshot '+slot;
+      const img=make('img');img.src=item.url;img.alt='Screenshot '+slot+' preview';thumb.append(img);thumb.onclick=e=>{e.stopPropagation();expandImage(item);};box.append(thumb);
+      if(item.photoInfo)box.append(make('p','ocr-photo-note',item.photoInfo.width+' × '+item.photoInfo.height+' px · '+(item.imageBlob.type==='image/png'?'PNG':'HQ JPEG')));
+      const actions=make('div','ocr-slot-actions');
+      const review=make('button','secondary',item.saved?'Re-review':selected?'Reviewing':'Review');review.onclick=e=>{e.stopPropagation();item.editing=true;chooseSlot(slot);};
+      const remove=make('button','secondary','Remove');remove.disabled=ocrState.running;remove.onclick=e=>{e.stopPropagation();removeOCR(item);};actions.append(review,remove);box.append(actions);
+    }else{
+      const cue=make('div','ocr-slot-empty','Ctrl + V or drop');
+      const browse=make('button','secondary','Choose image');browse.onclick=e=>{e.stopPropagation();ocrState.activeSlot=slot;$('ocr-files').click();};
+      const camera=make('button','ocr-camera-button','Camera');camera.type='button';camera.setAttribute('aria-label','Take photo for screenshot '+slot);camera.onclick=e=>{e.stopPropagation();beginCamera(slot);};
+      const sources=make('div','ocr-source-actions');sources.append(browse,camera);box.append(cue,sources);
+    }
+    container.append(box);
+  }
+  $('ocr-add-slot').disabled=ocrState.slotCount>=12;
+  const area=$('ocr-items');const previous=area.querySelector?.('.ocr-table-wrap');const previousTop=area.dataset?.slot===String(ocrState.activeSlot)?(previous?.scrollTop||0):0;area.replaceChildren();if(area.dataset)area.dataset.slot=String(ocrState.activeSlot);
+  const item=getSlot(ocrState.activeSlot);
+  if(item){
+    const head=make('div','ocr-item-heading');
+    head.append(make('strong','','Review screenshot '+item.slot));
+    const original=make('button','secondary','View original');original.onclick=()=>expandImage(item);head.append(original);area.append(head);
+    if(item.saved){
+      if(imported(item)&&!item.editing){area.append(make('p','ocr-mini','Review saved. Choose Re-review to correct results.'));syncOCR();return;}
+      const cancel=make('button','secondary','Close without changes');
+      cancel.onclick=()=>{[item.rows,item.historySelected]=JSON.parse(item.saved.sig);item.editing=false;invalidateReview();renderOCR();reportOCR('');};
+      head.append(cancel);
+      area.append(make('p','ocr-mini','Applying edits replaces this screenshot’s imported lines. Unchecked results will be removed. Keep at least one result selected.'));
+    }
+    if(item.error)area.append(make('p','ocr-alert',item.error));
+    if(!item.rows.length&&!item.error)area.append(make('p','ocr-mini',item.state==='reading'?'Recognising results…':'Waiting for OCR…'));
+    if(item.history){const panel=make('div','ocr-unit-batch');panel.append(make('strong','','Historical dates — verify dates, values and local units'));item.history.dates.forEach((d,i)=>{const lab=make('label');const cb=make('input');cb.type='checkbox';cb.checked=item.historySelected.includes(i);cb.onchange=()=>{item.historySelected=cb.checked?[...item.historySelected,i]:item.historySelected.filter(x=>x!==i);item.rows=historyRows(item);invalidateReview();renderOCR();};let dateLabel=d;if(item.history.vertical){const r=item.history.rows[0],cell=r.cells[i];lab.title=d+' — '+(cell.value||'Unreadable result')+' '+(cell.unit||'Unit unreadable');if(unitCheck({key:r.key,unit:cell.unit}).kind!=='match')dateLabel+=' ('+(cell.unit||'unit?')+')';}lab.append(cb,document.createTextNode(dateLabel));panel.append(lab);});area.append(panel);}
+    if(item.rows.length){
+      const unclear=unitExceptions(item);
+      if(unclear.length){
+        const batch=make('div','ocr-unit-batch');
+        batch.append(make('span','','Unclear OCR units: '+unclear.length+' selected. Compare the original units with the expected units shown below before confirming.'));
+        const confirm=make('button','secondary','Confirm '+unclear.length+' unclear unit'+(unclear.length===1?'':'s'));
+        confirm.title='Only after visually checking that all selected unclear units match their expected units on the original screenshot';
+        confirm.onclick=()=>confirmUnclearUnits(item);batch.append(confirm);area.append(batch);
+      }
+      const wrap=make('div','ocr-table-wrap'),table=make('table','ocr-table'),thead=make('thead'),headrow=make('tr'),tbody=make('tbody');
+      for(const title of ['Use','Test','Result','Unit / review'])headrow.append(make('th','',title));
+      thead.append(headrow);table.append(thead);
+      item.rows.forEach(r=>{
+        const tr=make('tr'),check=unitCheck(r),low=r.confidence<75;
+        if(low||!r.key||!r.value||!unitReady(r))tr.className='ocr-low';
+        const use=make('input');use.type='checkbox';use.checked=r.include;use.setAttribute('aria-label','Include '+r.label);
+        use.onchange=()=>{r.include=use.checked;invalidateReview();renderOCR();};
+        const testCell=make('div','ocr-test-cell');
+        const mapping=()=>{
+          const select=make('select');select.setAttribute('aria-label','Parameter for '+r.label);
+          select.append(new Option('Select test',''));for(const k of keys)select.append(new Option(k.toUpperCase(),k));select.value=r.key;
+          select.onchange=()=>{r.key=select.value;delete r.unitConfirmation;invalidateReview();renderOCR();};
+          return select;
+        };
+        if(r.key){
+          const label=make('button','ocr-test-name',r.key.toUpperCase());
+          label.type='button';label.title='Change test mapping (OCR: '+r.label+')';label.setAttribute('aria-label','Change mapping for '+r.key);
+          label.onclick=()=>{const editor=mapping();testCell.replaceChildren(editor);editor.focus();};testCell.append(label);
+        }else{
+          testCell.append(make('small','ocr-alert',r.label),mapping());
+        }
+        const val=make('input');val.type='text';val.value=r.value;val.setAttribute('aria-label','Result for '+r.label);
+        val.oninput=()=>{r.value=val.value;invalidateReview();};
+        const status=make('div','ocr-unit-status');
+        if(low)status.append(make('span','ocr-review-low','Low confidence — check result'));
+        if(r.historical&&!r.unitsProvided){status.append(make('span','ocr-unit-ok','Verify dates & local units'));}else if(check.kind==='match'){
+          status.append(make('span','ocr-unit-ok','✓ '+check.expected));
+        }else if(check.kind==='confirmed'){
+          const done=make('button','ocr-unit-done','✓ '+(check.expected==='assay dependent'?'Unit verified':check.expected));
+          done.title='Unit verified against original; click to undo';done.onclick=()=>clearUnitConfirmation(r);status.append(done);
+        }else if(check.kind==='unmapped'){
+          status.append(make('span','ocr-alert','Select test first · OCR unit: '+(r.unit||'not read')));
+        }else{
+          const variable=check.kind==='variable',different=check.kind==='different';
+          status.append(make('span','ocr-unit-problem',(different?'Different unit: ':variable?'Assay-dependent unit: ':'Unclear unit: ')+(r.unit||'not read')+(variable?'':' → '+check.expected)));
+          const verify=make('button','ocr-unit-verify',variable?'Confirm original unit':'Original is '+check.expected);
+          verify.title=variable?'Confirm that the original result and assay unit are appropriate for documentation':'Click only if the original screenshot actually shows '+check.expected+'; otherwise uncheck the row. No conversion is performed.';
+          verify.onclick=()=>confirmUnit(r);status.append(verify);
+          if(different)status.append(make('small','ocr-alert','If genuinely different, exclude. No conversion.'));
+        }
+        const rowCells=[use,testCell,val,status];
+        for(const child of rowCells){const td=make('td');td.append(child);tr.append(td);}tbody.append(tr);
+      });
+      table.append(tbody);wrap.append(table);area.append(wrap);wrap.scrollTop=previousTop;
+    }
+  }else if(ocrState.items.length){
+    area.append(make('p','ocr-mini','Select an occupied screenshot slot to review its extracted results.'));
+  }
+  syncOCR();
+}
+function existingResults(s){
+  const found=new Map();
+  const clean=normalizeLabNotes(String(s).replace(/\b(?:VBG|ABG)\s*:[^\n]*/gi,''));
+  clean.replace(rx,(m,label,value)=>{const key=textKey(label);if(key){if(!found.has(key))found.set(key,new Set());for(const v of readings(value))found.get(key).add(v.replace(/\s+/g,''));}return m;});
+  return found;
+}
+function importOCR(){
+  if(ocrState.running||!$('ocr-confirm').checked)return;
+  const batch=ocrState.items.filter(i=>!imported(i)&&i.rows.some(r=>r.include));
+  if(!batch.length)return;
+  const lines=$('src').value.split('\n'), owned=new Map(batch.map(i=>[i,[]]));
+  for(const item of batch)for(const line of item.saved?.lines||[]){
+    const at=lines.indexOf(line);
+    if(at<0||at!==lines.lastIndexOf(line)){
+      invalidateReview();reportOCR('PRE was edited or contains duplicate lines. Restore the original line ('+line+') or remove screenshot '+item.slot+' to keep your manual edits.');return;
+    }
+    lines.splice(at,1);
+  }
+  const found=existingResults(lines.join('\n')),append=[],issues=[];
+  const eq=(a,b)=>a===b||(!/[<>≤≥]/.test(a+b)&&Number(a)===Number(b));
+  for(const [i,item] of batch.entries())for(const r of item.rows){
+    if(!r.include)continue;
+    const value=r.historical?r.value.trim():r.value.trim().replace(/\s+/g,'');
+    if(r.unitsProvided&&readings(value).length!==r.units.length){issues.push('Screenshot '+(item.slot||i+1)+': keep one reading per selected date, or change the date selection.');continue;}
+    if(!r.key||!keys.includes(r.key)||!(r.historical?readings(value).every(v=>r.unitsProvided?numOCR.test(v):/^\d+(?:\.\d+)?$/.test(v)):numOCR.test(value)&&Number.isFinite(Number(value.replace(/^[<>≤≥]/,''))))){issues.push('Screenshot '+(item.slot||i+1)+': choose test and exact numeric result for '+r.label+'.');continue;}
+    if(!unitReady(r)){issues.push('Screenshot '+(item.slot||i+1)+': verify the original unit for '+r.key.toUpperCase()+' ('+(unitCheck(r).expected||'unmapped')+') or exclude the row.');continue;}
+    const prior=found.get(r.key);if(r.historical&&prior){issues.push('Existing '+r.key.toUpperCase()+' in PRE: remove it before importing a historical trend.');continue;}
+    if(prior&&[...prior].some(x=>!eq(x,value))){issues.push('Conflicting '+r.key.toUpperCase()+' values. Uncheck the unwanted screenshot row or correct/remove the old value in PRE.');continue;}
+    if(prior)continue;
+    found.set(r.key,new Set([value]));append.push(r.key.toUpperCase()+' '+value);owned.get(item).push(append[append.length-1]);
+  }
+  if(issues.length){reportOCR([...new Set(issues)].join('\n'));invalidateReview();return;}
+  if(append.length||batch.some(i=>i.saved?.lines.length))$('src').value=[...($('src').value?lines:[]),...append].join('\n');
+  for(const item of batch){item.saved={sig:signature(item),lines:owned.get(item)};item.editing=false;}
+  $('ocr-confirm').checked=false;renderOCR();format();
+  reportOCR('Review saved for screenshot(s) '+batch.map(i=>i.slot).join(', ')+'. Matching duplicates skipped.'+(ocrState.items.some(i=>!imported(i))?' Review or remove remaining screenshots to enable Copy.':''));
+}
+$('ocr-files').onchange=e=>{addImages(e.target.files,ocrState.activeSlot);e.target.value='';};
+$('ocr-add-slot').onclick=()=>{if(ocrState.slotCount<12)chooseSlot(++ocrState.slotCount);};
+$('ocr-view-close').onclick=closeImage;
+$('ocr-dialog').addEventListener('close',()=>$('ocr-large-image').removeAttribute('src'));
+document.addEventListener('paste',e=>{if($('camera-dialog').open)return;const files=[...(e.clipboardData?.items||[])].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();const slot=screenshotMenu.slot??ocrState.activeSlot;closeScreenshotMenu();addImages(files,slot);}});
+$('ocr-confirm').onchange=syncOCR;$('ocr-import').onclick=importOCR;$('ocr-discard').onclick=discardOCR;
+$('ocr-rerun').onclick=()=>{const i=getSlot(ocrState.activeSlot);if(!i||i.saved||ocrState.running)return;{delete i.history;if(i.photoInfo)i.photoEnhance=!i.photoEnhance;i.state='queued';i.rows=[];i.error='';}invalidateReview();runOCR();};
+const oldClear=$('clear').onclick;$('clear').onclick=()=>{discardOCR();oldClear();$('out').value='';$('status').textContent='';};
+const oldSample=$('sample').onclick;$('sample').onclick=()=>{if(ocrState.items.length){reportOCR('Remove all screenshots before loading an example.');return;}oldSample();};
+/* Native camera file capture. Originals and previews exist only in this tab. */
+const cameraState={pending:null,session:null,serial:0};
+const cameraEdges=['left','right','top','bottom'];
+const fullCrop=()=>({left:0,top:0,right:1,bottom:1});
+const limit=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
+const cameraCanvas=$('camera-preview');
+function cameraNote(message,error=false){
+  $('camera-note').textContent=message;
+  $('camera-note').classList.toggle('camera-error',error);
+}
+function beginCamera(slot,source="camera"){
+  closeScreenshotMenu();
+  if(!freeSlot(slot)){reportOCR('Up to 12 screenshots per batch; remove an image to free a slot.');return;}
+  cameraState.pending={slot,source,epoch:ocrState.generation,serial:++cameraState.serial};
+  const field=$(source==="gallery"?"ocr-photo-files":"ocr-camera-files");field.value="";field.click();
+}
+function endCamera(){
+  cameraState.serial++;cameraState.pending=null;
+  const session=cameraState.session;cameraState.session=null;
+  if(session){URL.revokeObjectURL(session.url);session.image.removeAttribute('src');}
+  $('ocr-camera-files').value='';$('ocr-photo-files').value='';
+  resetInspection();
+  if($('camera-dialog').open)$('camera-dialog').close();
+  cameraCanvas.width=1;cameraCanvas.height=1;
+  $('camera-use').disabled=false;
+  $('camera-rotate').disabled=false;$('camera-reset').disabled=false;
+  for(const edge of cameraEdges)$('camera-'+edge).disabled=false;
+}
+function resetInspection(){
+  $('camera-detail-image').hidden=true;$('camera-detail-image').removeAttribute('src');
+  cameraCanvas.hidden=false;$('camera-preview-wrap').classList.remove('inspect');
+  $('camera-inspect').textContent='Inspect 1:1';$('camera-inspect').setAttribute('aria-pressed','false');$('camera-inspect').disabled=false;
+}
+$('ocr-photo-crop').onclick=()=>beginCamera(ocrState.activeSlot,'gallery');
+$('camera-inspect').onclick=()=>{
+  const s=cameraState.session;if(!s||s.busy)return;
+  const img=$('camera-detail-image'),wrap=$('camera-preview-wrap');
+  if(s.inspect){
+    s.inspect=false;resetInspection();
+    $('camera-use').disabled=false;$('camera-rotate').disabled=false;$('camera-reset').disabled=false;
+    for(const edge of cameraEdges)$('camera-'+edge).disabled=false;
+    drawCameraPreview();return;
+  }
+  s.inspect=true;img.src=s.url;img.style.width=s.image.naturalWidth+'px';
+  cameraCanvas.hidden=true;img.hidden=false;wrap.classList.add('inspect');
+  $('camera-inspect').textContent='Back to crop';$('camera-inspect').setAttribute('aria-pressed','true');
+  $('camera-use').disabled=true;$('camera-rotate').disabled=true;$('camera-reset').disabled=true;
+  for(const edge of cameraEdges)$('camera-'+edge).disabled=true;
+  wrap.scrollLeft=Math.max(0,(s.image.naturalWidth-wrap.clientWidth)/2);
+  wrap.scrollTop=Math.max(0,(s.image.naturalHeight-wrap.clientHeight)/2);
+  cameraNote('Original received photo at full pixel size. Scroll to inspect the lab text, then return to crop.');
+};
+function photoCropSize(w,h,c){
+  const x=Math.floor(c.left*w),y=Math.floor(c.top*h),cw=Math.max(1,Math.ceil(c.right*w)-x),ch=Math.max(1,Math.ceil(c.bottom*h)-y);
+  const scale=Math.min(1,8192/Math.max(cw,ch),Math.sqrt(12000000/(cw*ch)));
+  return {x,y,cw,ch,ow:Math.max(1,Math.floor(cw*scale)),oh:Math.max(1,Math.floor(ch*scale))};
+}
+function rotatedSize(s){
+  const w=s.image.naturalWidth,h=s.image.naturalHeight;
+  return s.turn%2?{w:h,h:w}:{w,h};
+}
+function drawRotated(ctx,s){
+  const w=s.image.naturalWidth,h=s.image.naturalHeight;
+  if(s.turn===1){ctx.translate(h,0);ctx.rotate(Math.PI/2);}
+  else if(s.turn===2){ctx.translate(w,h);ctx.rotate(Math.PI);}
+  else if(s.turn===3){ctx.translate(0,w);ctx.rotate(-Math.PI/2);}
+  ctx.drawImage(s.image,0,0);
+}
+function drawCameraPreview(){
+  const s=cameraState.session;if(!s||s.inspect)return;
+  const {w,h}=rotatedSize(s);
+  const availableW=Math.max(1,Math.min(710,window.innerWidth-54));
+  const availableH=Math.max(110,Math.min(550,window.innerHeight*.48));
+  const fit=Math.min(availableW/w,availableH/h,1);
+  const displayW=Math.max(1,Math.round(w*fit)),displayH=Math.max(1,Math.round(h*fit));
+  // Fit in CSS pixels but use the phone's denser physical-pixel backing store.
+  const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));
+  const cw=Math.min(w,Math.max(1,Math.round(displayW*dpr))),ch=Math.min(h,Math.max(1,Math.round(displayH*dpr)));
+  cameraCanvas.style.width=displayW+'px';
+  cameraCanvas.style.height='auto';
+  if(cameraCanvas.width!==cw)cameraCanvas.width=cw;
+  if(cameraCanvas.height!==ch)cameraCanvas.height=ch;
+  const ctx=cameraCanvas.getContext('2d');ctx.setTransform(1,0,0,1,0,0);
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,cw,ch);ctx.save();ctx.scale(cw/w,ch/h);drawRotated(ctx,s);ctx.restore();
+  const {left,right,top,bottom}=s.crop,x=left*cw,y=top*ch,r=right*cw,b=bottom*ch;
+  ctx.fillStyle='rgba(0,0,0,.62)';
+  ctx.fillRect(0,0,cw,y);ctx.fillRect(0,b,cw,ch-b);ctx.fillRect(0,y,x,b-y);ctx.fillRect(r,y,cw-r,b-y);
+  ctx.strokeStyle='#58a6ff';ctx.lineWidth=2*dpr;
+  ctx.strokeRect(x+1,y+1,Math.max(0,r-x-2),Math.max(0,b-y-2));
+  ctx.fillStyle='#58a6ff';
+  for(const [hx,hy] of [[x,y],[r,y],[x,b],[r,b]]){
+    const size=10*dpr,px=limit(hx-size/2,0,Math.max(0,cw-size)),py=limit(hy-size/2,0,Math.max(0,ch-size));
+    ctx.fillRect(px,py,Math.min(size,cw),Math.min(size,ch));
+  }
+  for(const edge of cameraEdges)$('camera-'+edge).value=String(s.crop[edge]*100);
+  const {cw:cropW,ch:cropH,ow,oh}=photoCropSize(w,h,s.crop);
+  const low=Math.min(w,h)<720||ow<1000||oh<240;
+  $('camera-resolution').textContent='Received '+w+' × '+h+' px · OCR '+ow+' × '+oh+' px';
+  $('camera-resolution').classList.toggle('low',low);
+  cameraNote(low?'Low pixel detail possible. Check Inspect 1:1; if text is blurry, retake in the native Camera app and use Photo / crop.':(ow!==cropW||oh!==cropH?'Large crop resized only to fit OCR memory limit.':'Crop keeps original pixel resolution.'));
+}
+function cameraPoint(e){
+  const rect=cameraCanvas.getBoundingClientRect();
+  return {x:limit((e.clientX-rect.left)/rect.width,0,1),y:limit((e.clientY-rect.top)/rect.height,0,1),rect};
+}
+function cameraMin(s){const {w,h}=rotatedSize(s);return {x:Math.min(.2,Math.max(.025,40/w)),y:Math.min(.2,Math.max(.025,40/h))};}
+cameraCanvas.addEventListener('pointerdown',e=>{
+  const s=cameraState.session;if(!s||s.busy||s.inspect||s.drag||e.button!==0)return;
+  e.preventDefault();
+  const {x,y,rect}=cameraPoint(e),c={...s.crop},edge=24;
+  const inside=x>=c.left&&x<=c.right&&y>=c.top&&y<=c.bottom;
+  let horizontal='',vertical='';
+  const lx=Math.abs(x-c.left)*rect.width,rx=Math.abs(x-c.right)*rect.width;
+  const ty=Math.abs(y-c.top)*rect.height,by=Math.abs(y-c.bottom)*rect.height;
+  if(y>=c.top-edge/rect.height&&y<=c.bottom+edge/rect.height&&Math.min(lx,rx)<=edge)horizontal=lx<=rx?'left':'right';
+  if(x>=c.left-edge/rect.width&&x<=c.right+edge/rect.width&&Math.min(ty,by)<=edge)vertical=ty<=by?'top':'bottom';
+  s.drag={id:e.pointerId,x,y,c,horizontal,vertical,mode:horizontal||vertical?'edge':inside?'move':'new'};
+  cameraCanvas.setPointerCapture(e.pointerId);
+});
+cameraCanvas.addEventListener('pointermove',e=>{
+  const s=cameraState.session,d=s?.drag;if(!d||d.id!==e.pointerId)return;
+  e.preventDefault();const {x,y}=cameraPoint(e),dx=x-d.x,dy=y-d.y,c={...d.c},m=cameraMin(s);
+  if(d.mode==='edge'){
+    if(d.horizontal==='left')c.left=limit(d.c.left+dx,0,c.right-m.x);
+    if(d.horizontal==='right')c.right=limit(d.c.right+dx,c.left+m.x,1);
+    if(d.vertical==='top')c.top=limit(d.c.top+dy,0,c.bottom-m.y);
+    if(d.vertical==='bottom')c.bottom=limit(d.c.bottom+dy,c.top+m.y,1);
+  }else if(d.mode==='move'){
+    const mx=limit(dx,-c.left,1-c.right),my=limit(dy,-c.top,1-c.bottom);
+    c.left+=mx;c.right+=mx;c.top+=my;c.bottom+=my;
+  }else{
+    if(Math.abs(dx)<m.x||Math.abs(dy)<m.y)return;
+    c.left=Math.min(x,d.x);c.right=Math.max(x,d.x);c.top=Math.min(y,d.y);c.bottom=Math.max(y,d.y);
+  }
+  s.crop=c;drawCameraPreview();
+});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])cameraCanvas.addEventListener(type,e=>{
+  const s=cameraState.session;if(s?.drag?.id===e.pointerId)s.drag=null;
+});
+for(const edge of cameraEdges)$('camera-'+edge).addEventListener('input',e=>{
+  const s=cameraState.session;if(!s||s.busy)return;const c=s.crop,m=cameraMin(s),v=Number(e.target.value)/100;
+  if(edge==='left')c.left=limit(v,0,c.right-m.x);
+  if(edge==='right')c.right=limit(v,c.left+m.x,1);
+  if(edge==='top')c.top=limit(v,0,c.bottom-m.y);
+  if(edge==='bottom')c.bottom=limit(v,c.top+m.y,1);
+  drawCameraPreview();
+});
+$('camera-reset').onclick=()=>{const s=cameraState.session;if(s&&!s.busy){s.crop=fullCrop();drawCameraPreview();}};
+$('camera-rotate').onclick=()=>{const s=cameraState.session;if(s&&!s.busy){
+  const {left,right,top,bottom}=s.crop;
+  s.crop={left:1-bottom,right:1-top,top:left,bottom:right};s.turn=(s.turn+1)%4;drawCameraPreview();
+}};
+$('camera-cancel').onclick=endCamera;
+$('camera-dialog').addEventListener('cancel',e=>{e.preventDefault();endCamera();});
+window.addEventListener('resize',()=>{if(cameraState.session&&!cameraState.session.busy)drawCameraPreview();});
+for(const id of ['ocr-camera-files','ocr-photo-files']){
+$(id).addEventListener('cancel',()=>{cameraState.pending=null;});
+$(id).addEventListener('change',async e=>{
+  const file=e.target.files?.[0],p=cameraState.pending;e.target.value='';cameraState.pending=null;
+  if(!file||!p||p.epoch!==ocrState.generation||p.serial!==cameraState.serial)return;
+  const url=URL.createObjectURL(file),image=new Image();
+  try{
+    image.src=url;await image.decode();
+    if(p.epoch!==ocrState.generation||p.serial!==cameraState.serial){URL.revokeObjectURL(url);return;}
+    if(!image.naturalWidth||!image.naturalHeight)throw new Error('No readable image');
+    cameraState.session={...p,image,url,turn:0,crop:fullCrop(),busy:false,inspect:false,drag:null};resetInspection();
+    $('camera-use').disabled=false;
+    $('camera-dialog').showModal();drawCameraPreview();
+  }catch{
+    URL.revokeObjectURL(url);
+    if(p.serial===cameraState.serial){
+      endCamera();reportOCR('Could not open the camera photo. Try JPEG or PNG using Choose image.');
+    }
+  }
+});
+}
+$('camera-use').onclick=async()=>{
+  const s=cameraState.session;if(!s||s.busy||s.inspect)return;
+  if(!freeSlot(s.slot)){endCamera();reportOCR('No empty screenshot slot. Remove an image and take the photo again.');return;}
+  s.busy=true;$('camera-use').disabled=true;$('camera-rotate').disabled=true;$('camera-reset').disabled=true;$('camera-inspect').disabled=true;
+  for(const edge of cameraEdges)$('camera-'+edge).disabled=true;
+  cameraNote('Preparing cropped photo…');
+  try{
+    const {w,h}=rotatedSize(s),c=s.crop;
+    const {x,y,cw,ch,ow,oh}=photoCropSize(w,h,c);
+    if(cw<40||ch<40)throw new Error('Select a larger area of the photo.');
+    // Always crop directly from the decoded source, never from the preview.
+    const output=document.createElement('canvas');output.width=ow;output.height=oh;
+    const ctx=output.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,ow,oh);ctx.imageSmoothingQuality='high';
+    ctx.scale(ow/cw,oh/ch);ctx.translate(-x,-y);drawRotated(ctx,s);
+    // Lossless PNG preserves tiny decimal points; only fall back to high-quality
+    // JPEG if a noisy photo exceeds the existing 20 MB image budget.
+    const encode=(type,q)=>new Promise(resolve=>output.toBlob(resolve,type,q));
+    let blob;
+    try {
+      blob=await encode('image/png');
+      if(!blob||blob.size>20*1024*1024)blob=await encode('image/jpeg',.99);
+      if(blob&&blob.size>20*1024*1024)blob=await encode('image/jpeg',.97);
+    }finally{output.width=1;output.height=1;}
+    if(cameraState.session!==s||s.epoch!==ocrState.generation)return;
+    if(!blob||blob.size>20*1024*1024)throw new Error('Crop could not be saved. Select a smaller area.');
+    if(!freeSlot(s.slot)){endCamera();reportOCR('No empty screenshot slot. Remove an image and take the photo again.');return;}
+    const slot=s.slot;endCamera();addImages([blob],slot,{photo:true,width:ow,height:oh,receivedWidth:w,receivedHeight:h});
+  }catch(err){
+    if(cameraState.session!==s)return;
+    s.busy=false;$('camera-use').disabled=false;$('camera-rotate').disabled=false;$('camera-reset').disabled=false;$('camera-inspect').disabled=false;
+    for(const edge of cameraEdges)$('camera-'+edge).disabled=false;
+    cameraNote(err.message||'Could not prepare photo.',true);
+  }
+};
+
+renderOCR();
+</script><script>if(window.HDTheme) HDTheme.mount(document.getElementById("themeSettings")); else document.getElementById("themeSettings").hidden=true;</script></html>
+
+<script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js", {scope:"./"}).catch(console.warn);</script>
+,'i')]);
+ const re=new RegExp('(^|[\\s,;/])('+aliases.map(x=>'(?:'+x[1]+')').join('|')+')\\s*[:=]?\\s*(?=[<>≤≥+\\-\\d.])','gi');
+ return m[1].toUpperCase()+': '+body.replace(re,(all,sep,label)=>{const k=lookup.find(x=>x[1].test(label))?.[0];return sep+k+' ';}).trim();
 }
 function format(){updateTBilRange();let s=$('src').value;let vbg=[];s=s.replace(/\b(?:VBG|ABG)\s*:[^\n]*/gi,m=>{vbg.push(m.trim());return ''});let vals={},warnings=[];const aki=/\bAKI\b|acute kidney injury/i.test(s);const baseline=s.match(/^\s*\(baseline[^\n]*\)\s*$/gim)||[];const meta=demographics(s,warnings);s=normalizeLabNotes(meta.s);if(baseline.length)warnings.push('Baseline notes retained separately in output.');const incompatibleCreatUnit=/\b(?:creat(?:inine)?|cr)\s*[:=]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*(?:mg\s*\/\s*d[lL]|mmol\s*\/\s*[lL])/i.test(s);const incompatibleTBilUnit=/(?:^|[\s,;])(?:tb|t\.?\s*bil(?:irubin)?|total\s+bilirubin|bilirubin\s*,?\s*total)\s*[:=]?\s*[<>≤≥]?\s*\d+(?:\.\d+)?\s*(?:mg\s*\/\s*d[lL]|mmol\s*\/\s*[lL])/i.test(s);if(incompatibleTBilUnit)warnings.push('T.BIL unit incompatible: reference limits require µmol/L.');if(incompatibleCreatUnit)warnings.push('Creatinine unit incompatible: renal estimates require µmol/L.');let remainder=s.replace(rx,(m,label,value)=>{let key=textKey(label);if(vals[key]!==undefined){warnings.push('Duplicate '+key+': '+value+' (first retained)')}else vals[key]=readings(value).join(' > ');return ' '});remainder=remainder.replace(/^\s*(?:PRE|POST)\s*$/gim,'').replace(/^[\s,;]+|[\s,;]+$/g,'');if(remainder)warnings.push('Unparsed input (review):\n'+remainder);let renal=[];if(aki)warnings.push('AKI mentioned: renal estimates withheld because creatinine may not be stable.');else if(!incompatibleCreatUnit&&vals.creat!==undefined){const series=readings(vals.creat);if(series.length>1&&series.some(v=>!Number.isFinite(Number(v))||Number(v)<=0))warnings.push('Renal trend withheld: exact positive creatinine readings required.');else{const all=series.map(v=>renalLines({...vals,creat:v},meta,warnings));for(const label of ['CRCL','EGFR']){const items=all.map(a=>a.find(x=>x.startsWith(label+' ')));if(items.every(Boolean))renal.push(label+' '+items.map(x=>x.slice(label.length+1)).join(' > '));}}}$('out').value=!$('src').value.trim()?'':groups.map(g=>g.filter(k=>($('missing').checked&&!optional.has(k))||vals[k]!==undefined).map(k=>k+(vals[k]!==undefined?' '+((k==='creat'&&incompatibleCreatUnit)||(k==='T.BIL'&&incompatibleTBilUnit)?vals[k]:readings(vals[k]).map(v=>mark(k,v)).join(' > ')):'')+(k==='creat'&&renal.length?'\n\n'+renal.join('\n'):'')).join('\n')).filter(Boolean).concat(vbg,baseline.map(x=>x.trim())).join('\n\n').toUpperCase().replace(/ ML\/MIN/g,' mL/min');if(Object.keys(active).length){const skipped=Object.keys(vals).filter(k=>{let r=active[k];return !r||(r[0]==null&&r[1]==null)||readings(vals[k]).some(v=>!Number.isFinite(Number(v)))});if(skipped.length)warnings.push('Not automatically assessed: '+skipped.join(', '));if(vbg.length)warnings.push('Blood gas values not automatically assessed.');} renderRanges();$('warning').textContent=warnings.join('\n');$('status').textContent='';} for(const k of ['tbil-low','tbil-high','tbil-exclusive']){$(k).oninput=format;$(k).onchange=format;} $('src').oninput=format;$('convert').onclick=format;$('missing').onchange=format;for(const k of ['age','unit','sex','weight','height','basis'])$(k).oninput=format;$('sample').onclick=()=>{$('src').value='70yo/M/70kg\nTWC 5.9, HB 15, PLT 200, HCT 43.8\nurea 4.61, na 137, k 4.02, creat 97\nca 2.34, mg 0.85, po4 1.32\nAST 20, CK 237, LDH 213.2\nCKMB 18\nVBG: pH 7.355, hco3 28.9, lact 0.5, glu 4.9, k 3.9';format()};$('clear').onclick=()=>{for(let k of ['src','out','age','sex','weight','height'])$(k).value='';$('warning').textContent='';$('unit').value='y';$('basis').value='actual';format()};$('copy').onclick=async()=>{if($('copy').disabled)return;try{await navigator.clipboard.writeText($('out').value)}catch(e){$('out').select();if(!document.execCommand('copy')){$('status').textContent='Select and copy manually';return}}$('status').textContent='Copied!'};</script>
 <script src="./ocr/worker-00.js"></script>
