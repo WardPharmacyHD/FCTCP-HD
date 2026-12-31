@@ -5930,9 +5930,19 @@ function renderClinicalActivitySummary() {
 
       const monthLabel = monthFilter === "ALL" ? "JAN-DIS" : getMonthNameUpper(monthFilter);
 
+      // PIN_DATABASE includes default profiles and users loaded from storage.
+      // A pharmacist may therefore have multiple profiles/name variants.
+      // Report each canonical pharmacist exactly once without touching accounts.
+      const countedPfNames = new Set();
       staffKeys.forEach(key => {
         const user = PIN_DATABASE[key];
-        const staffNameUpper = normalizePfName(user.name);
+        const staffNameUpper = normalizePfName(user?.name);
+        if (!staffNameUpper) return;
+        if (countedPfNames.has(staffNameUpper)) {
+          console.warn('[PF 6.3(b)] Skipping duplicate pharmacist profile:', user.name);
+          return;
+        }
+        countedPfNames.add(staffNameUpper);
 
         const staffLogs = filtered.filter(item => {
           const itemUser = normalizePfName(
