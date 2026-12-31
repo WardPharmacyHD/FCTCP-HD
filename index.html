@@ -5895,9 +5895,9 @@ function renderClinicalActivitySummary() {
       // different reporting day/month using the browser's local time zone.
       const reportDate = value => {
         const raw = String(value || '').trim();
-        return /^\\d{4}-\\d{2}-\\d{2}/.test(raw) ? raw.slice(0, 10) : normalizeToISO(value).split('T')[0];
+        return /^\d{4}-\d{2}-\d{2}/.test(raw) ? raw.slice(0, 10) : normalizeToISO(value).split('T')[0];
       };
-      const availableYears = [...new Set(interventionsData.map(item => reportDate(item.date).slice(0, 4)).filter(y => /^\\d{4}$/.test(y)))].sort().reverse();
+      const availableYears = [...new Set(interventionsData.map(item => reportDate(item.date).slice(0, 4)).filter(y => /^\d{4}$/.test(y)))].sort().reverse();
       const thisYear = String(new Date().getFullYear());
       if (!availableYears.includes(thisYear)) availableYears.unshift(thisYear);
       const previousYear = yearSelect?.value;
@@ -5909,12 +5909,12 @@ function renderClinicalActivitySummary() {
 
       const filtered = interventionsData.filter(item => {
         const cleanDate = reportDate(item.date);
-        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(cleanDate)) return false;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) return false;
         if (cleanDate.slice(0, 4) !== selectedYear) return false;
         return monthFilter === "ALL" || cleanDate.slice(5, 7) === monthFilter;
       });
 
-      const normalizePfName = name => String(name || '').trim().replace(/\\s+/g, ' ').toUpperCase()
+      const normalizePfName = name => String(name || '').trim().replace(/\s+/g, ' ').toUpperCase()
         .replace(/^NURUL AIN BINTI SARMO$/, 'NURUL AIN SARMO');
       const staffKeys = Object.keys(PIN_DATABASE);
       tbody.innerHTML = '';
