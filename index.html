@@ -2641,6 +2641,10 @@
 
           <div class="flex items-center space-x-3">
             <div>
+              <label class="block text-[10px] font-bold text-slate-400 uppercase">Reporting Year</label>
+              <select id="summary-year-filter" onchange="renderPfSummaryReport()" class="bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2 text-xs focus:outline-none"></select>
+            </div>
+            <div>
               <label class="block text-[10px] font-bold text-slate-400 uppercase">Month Filter</label>
               <select id="summary-month-filter" onchange="renderPfSummaryReport()" class="bg-slate-900 border border-slate-700 text-slate-100 rounded-lg p-2 text-xs focus:outline-none">
                 <option value="ALL">All Months Aggregated</option>
@@ -5885,15 +5889,33 @@ function renderClinicalActivitySummary() {
       if (!tbody) return;
 
       const monthFilter = document.getElementById('summary-month-filter')?.value || "ALL";
+      const yearSelect = document.getElementById('summary-year-filter');
+      // The Ward Task List import uses the source date's YYYY-MM-DD portion,
+      // including for ISO timestamps. Do not convert UTC timestamps to a
+      // different reporting day/month using the browser's local time zone.
+      const reportDate = value => {
+        const raw = String(value || '').trim();
+        return /^\\d{4}-\\d{2}-\\d{2}/.test(raw) ? raw.slice(0, 10) : normalizeToISO(value).split('T')[0];
+      };
+      const availableYears = [...new Set(interventionsData.map(item => reportDate(item.date).slice(0, 4)).filter(y => /^\\d{4}$/.test(y)))].sort().reverse();
+      const thisYear = String(new Date().getFullYear());
+      if (!availableYears.includes(thisYear)) availableYears.unshift(thisYear);
+      const previousYear = yearSelect?.value;
+      if (yearSelect) {
+        yearSelect.innerHTML = availableYears.map(y => `<option value="${y}">${y}</option>`).join('');
+        yearSelect.value = availableYears.includes(previousYear) ? previousYear : (availableYears.includes(thisYear) ? thisYear : availableYears[0]);
+      }
+      const selectedYear = yearSelect?.value || thisYear;
 
       const filtered = interventionsData.filter(item => {
-        const cleanDate = normalizeToISO(item.date).split('T')[0];
-        if (!cleanDate) return false;
-        if (monthFilter === "ALL") return true;
-        const month = cleanDate.split('-')[1];
-        return month === monthFilter;
+        const cleanDate = reportDate(item.date);
+        if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(cleanDate)) return false;
+        if (cleanDate.slice(0, 4) !== selectedYear) return false;
+        return monthFilter === "ALL" || cleanDate.slice(5, 7) === monthFilter;
       });
 
+      const normalizePfName = name => String(name || '').trim().replace(/\\s+/g, ' ').toUpperCase()
+        .replace(/^NURUL AIN BINTI SARMO$/, 'NURUL AIN SARMO');
       const staffKeys = Object.keys(PIN_DATABASE);
       tbody.innerHTML = '';
 
@@ -5910,27 +5932,22 @@ function renderClinicalActivitySummary() {
 
       staffKeys.forEach(key => {
         const user = PIN_DATABASE[key];
-        const staffNameUpper = (user.name || "").trim().toUpperCase();
+        const staffNameUpper = normalizePfName(user.name);
 
-const staffLogs = filtered.filter(item => {
-  const itemUser = String(
-    item.user_name ||
-    item.userName ||
-    item.username ||
-    item.pharmacist_name ||
-    item.pharmacist ||
-    item.user ||
-    ''
-  ).trim().toUpperCase();
-
-  // Prevent a blank name from matching every pharmacist.
-  if (!itemUser) return false;
-
-  return itemUser === staffNameUpper ||
-    itemUser.includes(staffNameUpper) ||
-    staffNameUpper.includes(itemUser) ||
-    itemUser === String(key).trim().toUpperCase();
-});
+        const staffLogs = filtered.filter(item => {
+          const itemUser = normalizePfName(
+            item.user_name ||
+            item.userName ||
+            item.username ||
+            item.pharmacist_name ||
+            item.pharmacist ||
+            item.user ||
+            ''
+          );
+          // Exact canonical identity matching avoids duplicate/partial-name
+          // attribution and agrees with the Ward Task List PF name map.
+          return !!itemUser && (itemUser === staffNameUpper || itemUser === normalizePfName(key));
+        });
         
         const tallies = {
           rxReceived: 0, rxIntervened: staffLogs.length,
@@ -5942,10 +5959,11 @@ const staffLogs = filtered.filter(item => {
         };
 
         staffLogs.forEach(log => {
-          const codes = getCodesArray(log.code);
-          
-          // CHECK IF LOGGED AS NEAR MISS (NM)
-          const isNM = (log.type === 'NM' || log.isNearMiss === true);
+          const codes = getCodesArray(log.code).map(code => String(code).trim()).filter(Boolean);
+
+          // Same PO/NM classification as Ward Task List: explicitly marked NM,
+          // otherwise PO (including historical blank type entries).
+          const isNM = (String(log.type || '').trim().toUpperCase() === 'NM' || log.isNearMiss === true);
 
           codes.forEach(code => {
             tallies.total++;
